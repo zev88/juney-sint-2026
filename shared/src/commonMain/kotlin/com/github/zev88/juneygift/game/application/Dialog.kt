@@ -1,0 +1,41 @@
+package com.github.zev88.juneygift.game.application
+
+import com.github.zev88.juneygift.game.api.DialogView
+import kotlin.time.Duration
+import kotlin.time.DurationUnit
+
+class Dialog(private val pages: List<String>) {
+    private var pageIndex = 0
+    private var revealedCharacters = 0.0
+
+    val isFinished get() = pageIndex > pages.lastIndex
+
+    private val currentPage get() = pages[pageIndex]
+    private val isPageComplete get() = revealedCharacters >= currentPage.length
+
+    fun advance(elapsed: Duration) {
+        if (isFinished) return
+        revealedCharacters = (revealedCharacters + elapsed.toDouble(DurationUnit.SECONDS) * CHARACTERS_PER_SECOND)
+            .coerceAtMost(currentPage.length.toDouble())
+    }
+
+    fun proceed() {
+        if (isPageComplete) {
+            pageIndex++
+            revealedCharacters = 0.0
+        } else {
+            revealedCharacters = currentPage.length.toDouble()
+        }
+    }
+
+    fun view() = DialogView(
+        page = currentPage,
+        revealedCharacters = revealedCharacters.toInt(),
+        isPageComplete = isPageComplete,
+        hasMorePages = pageIndex < pages.lastIndex,
+    )
+
+    private companion object {
+        const val CHARACTERS_PER_SECOND = 40.0
+    }
+}
