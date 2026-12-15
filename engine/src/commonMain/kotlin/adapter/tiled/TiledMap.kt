@@ -52,7 +52,7 @@ class TiledMap(
     private fun cellSize(): Int =
         properties.firstOrNull { it.name == CELL_SIZE_PROPERTY }?.text()?.toIntOrNull() ?: tileSize
 
-    private companion object {
+    internal companion object {
         const val CELL_SIZE_PROPERTY = "cellSize"
     }
 }
@@ -106,7 +106,7 @@ class TiledLayer(
         .filter { it.value != 0L }
         .map { CellCoordinate(it.index % widthInTiles / tilesPerCell, it.index / widthInTiles / tilesPerCell) }
 
-    private companion object {
+    internal companion object {
         const val TILE_LAYER = "tilelayer"
         const val COLLISION_LAYER_NAME = "collision"
     }
@@ -170,7 +170,7 @@ class TiledObject(
 
     private fun property(propertyName: String): String? = properties.firstOrNull { it.name == propertyName }?.text()
 
-    private companion object {
+    internal companion object {
         const val SPAWN_KIND = "spawn"
         const val INSPECT_KIND = "inspect"
         const val EXIT_KIND = "exit"

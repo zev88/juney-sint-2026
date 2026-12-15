@@ -14,9 +14,12 @@ Scenes live in `game/src/commonMain/composeResources/files/scenes/*.tmj` and are
 | `collision` tile layer | Not drawn. A cell is blocked when any tile inside it is painted, with any tileset. Paint it with the one-tile `collision` tileset (`tilesets/collision.png`, a red X). |
 | `objects` object layer | `spawn` points (`start`), optionally with a `facing` property (`up`, `down`, `left`, `right`). `inspect` rectangles with a `text` property; blank lines in `text` split pages. `exit` rectangles with `scene` and `spawn` properties: stepping on them fades to black and moves Juney to that spawn point of that scene. Exit cells must stay free in `collision`. |
 
-Image layers are ignored by the game, so they work as tracing references. `awesome-space.tmj` has a
-`sketch reference` image layer (`game/reference/awesome-space-sketch.png`, outside the game resources)
-with the original drawing scaled to the map's 16 px grid. Hide it or lower its opacity while painting.
+Image layers are ignored by the game, so they work as tracing references.
+
+`awesome-space.tmj` is drawn straight from the friend's drawing: its `ground` layer shows
+`tilesets/awesome-space-drawing.png` (256×400 px, one drawing pixel per game pixel) tile by tile in
+the same place. To change the room, edit that PNG and keep its size; the map follows. If walls or
+furniture move, adjust `collision` to match. The original scan is `game/reference/awesome-space-center.png`.
 
 ## Preparing a tileset sheet
 

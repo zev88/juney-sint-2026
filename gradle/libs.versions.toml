@@ -1,8 +1,8 @@
 [versions]
-arrow = "2.3.0"
-composeMultiplatform = "1.12.2"
+arrow = "2.3.0.1"
+composeMultiplatform = "1.13.0"
 koin = "4.2.2"
-kotlin = "2.4.21"
+kotlin = "2.5.0"
 kotlinxCoroutines = "1.11.0"
 kotlinxSerialization = "1.13.0"
 

@@ -21,10 +21,11 @@ import com.github.zev88.juneygift.engine.api.SceneProblem
 import com.github.zev88.juneygift.game.adapter.koin.juneyModule
 import org.koin.compose.KoinApplication
 import org.koin.compose.koinInject
+import org.koin.dsl.koinConfiguration
 
 @Composable
 fun App() {
-    KoinApplication(application = { modules(juneyModule) }) {
+    KoinApplication(configuration = koinConfiguration { modules(juneyModule) }) {
         JuneyGame()
     }
 }

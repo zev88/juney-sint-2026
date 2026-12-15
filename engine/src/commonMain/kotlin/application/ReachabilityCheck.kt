@@ -17,7 +17,7 @@ class ReachabilityCheck(
     override suspend fun findProblems(): Either<SceneProblem, List<WorldProblem>> = either {
         val world = loader.loadFrom(firstScene).bind()
         val start = Destination(firstScene, spawnPoint)
-        world.findEntrance(start).bind()
+        world.ensureEntranceTo(start).bind()
         Exploration(world, start).problems()
     }
 }

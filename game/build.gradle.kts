@@ -1,4 +1,3 @@
-import org.jetbrains.kotlin.gradle.ExperimentalWasmDsl
 
 plugins {
     alias(libs.plugins.kotlinMultiplatform)
@@ -43,12 +42,12 @@ abstract class EmbedScenes : DefaultTask() {
 }
 
 val embedScenes = tasks.register<EmbedScenes>("embedScenes") {
+    description = "Embeds the Tiled scenes as Kotlin code so tests can read the real maps."
     scenes = layout.projectDirectory.dir("src/commonMain/composeResources/files/scenes")
     output = layout.buildDirectory.dir("generated/embeddedScenes/kotlin")
 }
 
 kotlin {
-    @OptIn(ExperimentalWasmDsl::class)
     wasmJs {
         browser {
             testTask {

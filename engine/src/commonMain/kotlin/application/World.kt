@@ -15,6 +15,8 @@ class World private constructor(private val scenes: Map<String, Scene>) {
 
     fun entranceTo(destination: Destination): Entrance = findEntrance(destination).getOrElse { error(it.description) }
 
+    fun ensureEntranceTo(destination: Destination): Either<SceneProblem, Unit> = findEntrance(destination).map { }
+
     fun findEntrance(destination: Destination): Either<SceneProblem, Entrance> = either {
         val missing = SceneProblem.MissingSpawnPoint(destination.sceneName, destination.spawnPoint)
         val scene = ensureNotNull(scenes[destination.sceneName]) { missing }
@@ -25,7 +27,7 @@ class World private constructor(private val scenes: Map<String, Scene>) {
     companion object {
         fun connecting(scenes: Map<String, Scene>): Either<SceneProblem, World> = either {
             val world = World(scenes)
-            scenes.values.flatMap { it.destinations() }.distinct().forEach { world.findEntrance(it).bind() }
+            scenes.values.flatMap { it.destinations() }.distinct().forEach { world.ensureEntranceTo(it).bind() }
             world
         }
     }
