@@ -1,0 +1,29 @@
+package com.github.zev88.juneygift.engine.api
+
+sealed interface WorldProblem {
+    val description: String
+
+    data class SpawnPointInsideAWall(val sceneName: String, val spawnPoint: String) : WorldProblem {
+        override val description get() =
+            "Spawn point '$spawnPoint' in scene '$sceneName' is on a blocked cell, so the player would arrive inside a wall."
+    }
+
+    data class SpawnPointOnAnExit(val sceneName: String, val spawnPoint: String) : WorldProblem {
+        override val description get() =
+            "Spawn point '$spawnPoint' in scene '$sceneName' is on an exit; put it next to the exit instead."
+    }
+
+    data class UnreachableExit(val sceneName: String, val exit: String) : WorldProblem {
+        override val description get() = "Exit '$exit' in scene '$sceneName' can't be reached by walking from the start."
+    }
+
+    data class UnreachableInspectable(val sceneName: String, val inspectable: String) : WorldProblem {
+        override val description get() =
+            "'$inspectable' in scene '$sceneName' can't be inspected: the player can never stand next to it facing it."
+    }
+
+    data class NoWayBack(val sceneName: String, val spawnPoint: String) : WorldProblem {
+        override val description get() =
+            "After arriving at spawn point '$spawnPoint' in scene '$sceneName', the player can't walk back to the start."
+    }
+}

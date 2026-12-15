@@ -27,5 +27,6 @@ dependencyResolutionManagement {
     }
 }
 
-include(":shared")
+include(":engine")
+include(":game")
 include(":webApp")
