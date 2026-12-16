@@ -40,6 +40,9 @@ fun GameScreen(game: Game, images: ImageLibrary, style: GameStyle) {
     var touchDetected by remember { mutableStateOf(false) }
 
     LaunchedEffect(view.scene.tilesets) { view.scene.tilesets.forEach { images.load(it.imagePath) } }
+    LaunchedEffect(view.scene.npcSprites) {
+        view.scene.npcSprites.forEach { images.load(it, style.playerSprite.colorKey) }
+    }
     LaunchedEffect(style) {
         focus.requestFocus()
         images.load(style.playerSprite.imagePath, style.playerSprite.colorKey)
@@ -56,9 +59,15 @@ fun GameScreen(game: Game, images: ImageLibrary, style: GameStyle) {
             .focusable(),
     ) {
         val isPortrait = constraints.maxHeight > constraints.maxWidth
-        Column(Modifier.fillMaxSize()) {
-            GameWorld(view, painter, images, style, Modifier.weight(1f).fillMaxWidth())
-            if (isPortrait || touchDetected) TouchControls(game, Modifier.fillMaxWidth())
+        when {
+            isPortrait -> Column(Modifier.fillMaxSize()) {
+                GameWorld(view, painter, images, style, Modifier.weight(1f).fillMaxWidth())
+                TouchControls(game, Modifier.fillMaxWidth())
+            }
+            touchDetected -> TouchControlsBeside(game, Modifier.fillMaxSize()) { screen ->
+                GameWorld(view, painter, images, style, screen)
+            }
+            else -> GameWorld(view, painter, images, style, Modifier.fillMaxSize())
         }
     }
 }

@@ -4,7 +4,10 @@ import com.github.zev88.juneygift.engine.api.PlayerView
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.milliseconds
 
-class Player(private var position: CellPosition, private var facing: Direction) {
+class Player(private var position: CellPosition, facing: Direction) {
+    var facing = facing
+        private set
+
     private var step: Step? = null
     private var turnHesitation: Duration? = null
     private var pixelsWalked = 0

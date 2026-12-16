@@ -6,6 +6,7 @@ import com.github.zev88.juneygift.engine.api.SceneProblem
 import com.github.zev88.juneygift.engine.spi.CellCoordinate
 import com.github.zev88.juneygift.engine.spi.ExitBlueprint
 import com.github.zev88.juneygift.engine.spi.InspectableBlueprint
+import com.github.zev88.juneygift.engine.spi.NpcBlueprint
 import com.github.zev88.juneygift.engine.spi.SceneBlueprint
 import com.github.zev88.juneygift.engine.spi.SceneSource
 import com.github.zev88.juneygift.engine.spi.SpawnPointBlueprint
@@ -23,6 +24,7 @@ fun blueprintOf(
     spawnPoints: Map<String, SpawnPointBlueprint> = mapOf("start" to SpawnPointBlueprint(CellCoordinate(1, 1))),
     inspectables: List<InspectableBlueprint> = emptyList(),
     exits: List<ExitBlueprint> = emptyList(),
+    npcs: List<NpcBlueprint> = emptyList(),
 ) = SceneBlueprint(
     widthInTiles = widthInTiles,
     heightInTiles = heightInTiles,
@@ -34,6 +36,7 @@ fun blueprintOf(
     spawnPoints = spawnPoints,
     inspectables = inspectables,
     exits = exits,
+    npcs = npcs,
 )
 
 fun sceneOf(
@@ -41,7 +44,8 @@ fun sceneOf(
     heightInTiles: Int = 5,
     blockedCells: Set<CellCoordinate> = emptySet(),
     inspectables: List<InspectableBlueprint> = emptyList(),
-) = Scene.from(blueprintOf(widthInTiles, heightInTiles, blockedCells, inspectables = inspectables))
+    npcs: List<NpcBlueprint> = emptyList(),
+) = Scene.from(blueprintOf(widthInTiles, heightInTiles, blockedCells, inspectables = inspectables, npcs = npcs))
 
 fun sessionIn(scene: Scene, player: Player, vararg scenes: Pair<String, Scene>) =
     GameSession(scene, player, World.connecting(mapOf("here" to scene, *scenes)).getOrElse { error(it.description) })

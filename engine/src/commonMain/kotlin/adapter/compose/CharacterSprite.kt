@@ -14,6 +14,8 @@ class CharacterSprite(
 ) {
     val frame = IntSize(frameSize, frameSize)
 
+    fun withImage(path: String) = CharacterSprite(path, colorKey, frameSize, spacing, columns, poses)
+
     fun frameOffset(facing: Facing, walkFrame: Int): IntOffset {
         val sheetIndex = poses.getValue(facing)[walkFrame]
         val cell = frameSize + spacing

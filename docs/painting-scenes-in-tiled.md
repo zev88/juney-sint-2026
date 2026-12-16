@@ -12,9 +12,26 @@ Scenes live in `game/src/commonMain/composeResources/files/scenes/*.tmj` and are
 | Tilesets | As many as you like, all **embedded** in the map. |
 | Tile layers (`ground`, `decor`, …) | Drawn from top to bottom of the layer list. |
 | `collision` tile layer | Not drawn. A cell is blocked when any tile inside it is painted, with any tileset. Paint it with the one-tile `collision` tileset (`tilesets/collision.png`, a red X). |
-| `objects` object layer | `spawn` points (`start`), optionally with a `facing` property (`up`, `down`, `left`, `right`). `inspect` rectangles with a `text` property; blank lines in `text` split pages. `exit` rectangles with `scene` and `spawn` properties: stepping on them fades to black and moves Juney to that spawn point of that scene. Exit cells must stay free in `collision`. |
+| `objects` object layer | `spawn` points (`start`), optionally with a `facing` property (`up`, `down`, `left`, `right`). `inspect` rectangles with a `text` property; blank lines in `text` split pages, and every page shows at most 2 lines of 17 characters: longer text is wrapped between words and continues on the next page. `exit` rectangles with `scene` and `spawn` properties: stepping on them fades to black and moves Juney to that spawn point of that scene. Exit cells must stay free in `collision`. |
 
 Image layers are ignored by the game, so they work as tracing references.
+
+## Adding characters that turn and talk
+
+A standing character that turns towards Juney when she talks to it is an `npc` **point** object in the
+`objects` layer:
+
+| Property | Meaning |
+|---|---|
+| position | The top-left corner of the character's 16×16 px body, like a `spawn` point. Its feet (the bottom 16×8 px) block walking. |
+| `sprite` | Its sprite sheet, relative to the map, e.g. `../sprites/baker.png`. Same layout as `sprites/juney.png`: 10 frames of 16×16 px with 1 px between them (down ×3, up ×3, left ×2, right ×2), background `#FF7F27`. A standing character only shows frames 2 (down), 5 (up), 7 (left) and 9 (right), counting from 1; the other frames can be copies. |
+| `text` | What it says, with the same page rules as `inspect`. |
+| `facing` | Optional: the direction it faces when nobody talks to it (`up`, `down`, `left`, `right`; default `down`). |
+
+When Juney presses A in front of it, it turns to face her, talks, and goes back to its `facing`
+when the dialog closes. To turn one of the characters drawn in `awesome-space-drawing.png` into
+an `npc`, erase it from the drawing, remove the `collision` under it, and place the `npc` object
+where it stood. **check maps** reports an `npc` that can't be reached like any other object.
 
 `awesome-space.tmj` is drawn straight from the friend's drawing: its `ground` layer shows
 `tilesets/awesome-space-drawing.png` (256×400 px, one drawing pixel per game pixel) tile by tile in

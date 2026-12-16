@@ -4,6 +4,7 @@ data class GameView(
     val scene: SceneView,
     val player: PlayerView,
     val dialog: DialogView?,
+    val npcs: List<NpcView>,
     val darkness: Float,
 )
 
@@ -15,6 +16,7 @@ class SceneView(
     val characterSize: Int,
     val tilesets: List<TilesetView>,
     val layers: List<TileLayerView>,
+    val npcSprites: List<String> = emptyList(),
 )
 
 data class TilesetView(val imagePath: String, val columns: Int)
@@ -38,9 +40,18 @@ data class PlayerView(
     val walkFrame: Int,
 )
 
+data class NpcView(
+    val column: Float,
+    val row: Float,
+    val facing: Facing,
+    val spritePath: String,
+)
+
 data class DialogView(
     val page: String,
     val revealedCharacters: Int,
     val isPageComplete: Boolean,
     val hasMorePages: Boolean,
+    val columns: Int,
+    val lines: Int,
 )

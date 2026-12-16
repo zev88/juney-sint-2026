@@ -1,4 +1,4 @@
-package com.github.zev88.juneygift.engine.adapter.compose
+package com.github.zev88.juneygift.engine.application
 
 import kotlin.test.Test
 import kotlin.test.assertEquals

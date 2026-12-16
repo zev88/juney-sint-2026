@@ -10,7 +10,7 @@ class DialogTest {
 
     @Test
     fun revealsThePageOverTime() {
-        val dialog = Dialog(listOf("Hello there"))
+        val dialog = Dialog("Hello there")
 
         dialog.advance(100.milliseconds)
 
@@ -20,7 +20,7 @@ class DialogTest {
 
     @Test
     fun proceedingRevealsTheWholePageFirst() {
-        val dialog = Dialog(listOf("Hello there"))
+        val dialog = Dialog("Hello there")
 
         dialog.proceed()
 
@@ -30,7 +30,7 @@ class DialogTest {
 
     @Test
     fun proceedingACompletePageShowsTheNextOne() {
-        val dialog = Dialog(listOf("One", "Two"))
+        val dialog = Dialog("One\n\nTwo")
 
         dialog.proceed()
         dialog.proceed()
@@ -41,12 +41,21 @@ class DialogTest {
 
     @Test
     fun announcesThatMorePagesFollow() {
-        assertTrue(Dialog(listOf("One", "Two")).view().hasMorePages)
+        assertTrue(Dialog("One\n\nTwo").view().hasMorePages)
+    }
+
+    @Test
+    fun aLongTextIsShownTwoLinesAtATime() {
+        val dialog = Dialog("Other people have offices up there. Something to do with movies... a cinema?")
+
+        assertEquals("Other people have\noffices up there.", dialog.view().page)
+        assertEquals(2, dialog.view().lines)
+        assertTrue(dialog.view().hasMorePages)
     }
 
     @Test
     fun finishesAfterTheLastPage() {
-        val dialog = Dialog(listOf("Only"))
+        val dialog = Dialog("Only")
 
         dialog.proceed()
         dialog.proceed()

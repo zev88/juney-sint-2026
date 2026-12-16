@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
@@ -37,6 +38,25 @@ fun TouchControls(game: Game, modifier: Modifier = Modifier) {
     ) {
         DirectionPad(game)
         ActionButton(game)
+    }
+}
+
+@Composable
+fun TouchControlsBeside(game: Game, modifier: Modifier = Modifier, screen: @Composable (Modifier) -> Unit) {
+    Row(modifier, verticalAlignment = Alignment.CenterVertically) {
+        SidePanel { DirectionPad(game) }
+        screen(Modifier.weight(1f).fillMaxHeight())
+        SidePanel { ActionButton(game) }
+    }
+}
+
+@Composable
+private fun SidePanel(content: @Composable () -> Unit) {
+    Box(
+        Modifier.fillMaxHeight().background(PANEL_COLOR).padding(horizontal = SIDE_PANEL_PADDING),
+        contentAlignment = Alignment.Center,
+    ) {
+        content()
     }
 }
 
@@ -96,6 +116,7 @@ private fun Modifier.holdsDown(game: Game, button: Button) = pointerInput(game, 
     }
 }
 
+private val SIDE_PANEL_PADDING = 20.dp
 private val PAD_KEY_SIZE = 56.dp
 private val ARROW_SIZE = 16.dp
 private val ACTION_BUTTON_SIZE = 76.dp

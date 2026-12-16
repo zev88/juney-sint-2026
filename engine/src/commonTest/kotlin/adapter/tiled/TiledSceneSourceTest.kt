@@ -6,6 +6,7 @@ import com.github.zev88.juneygift.engine.api.Facing
 import com.github.zev88.juneygift.engine.api.SceneProblem
 import com.github.zev88.juneygift.engine.spi.ExitBlueprint
 import com.github.zev88.juneygift.engine.spi.InspectableBlueprint
+import com.github.zev88.juneygift.engine.spi.NpcBlueprint
 import com.github.zev88.juneygift.engine.spi.SceneBlueprint
 import com.github.zev88.juneygift.engine.spi.SpawnPointBlueprint
 import com.github.zev88.juneygift.engine.spi.CellCoordinate
@@ -79,6 +80,30 @@ class TiledSceneSourceTest {
         val source = sourceWith("files/scenes/test.tmj" to EXTERNAL_TILESET_MAP)
 
         assertEquals(SceneProblem.ExternalTileset("test").left(), source.load("test"))
+    }
+
+    @Test
+    fun readsNpcsWithTheirSpriteNextToTheMap() = runTest {
+        val source = sourceWith("files/scenes/test.tmj" to NPC_MAP)
+
+        assertEquals(
+            listOf(NpcBlueprint("baker", CellCoordinate(1, 0), Facing.Left, "files/sprites/baker.png", "Fresh bread!")).right(),
+            source.load("test").map { it.npcs },
+        )
+    }
+
+    @Test
+    fun anNpcFacesDownUnlessToldOtherwise() = runTest {
+        val source = sourceWith("files/scenes/test.tmj" to NPC_MAP.replace(""", { "name": "facing", "type": "string", "value": "left" }""", ""))
+
+        assertEquals(listOf(Facing.Down).right(), source.load("test").map { map -> map.npcs.map { it.facing } })
+    }
+
+    @Test
+    fun reportsAnNpcWithoutSprite() = runTest {
+        val source = sourceWith("files/scenes/test.tmj" to NPC_MAP.replace("""{ "name": "sprite", "type": "string", "value": "../sprites/baker.png" }, """, ""))
+
+        assertEquals(SceneProblem.MissingProperty("test", objectName = "baker", property = "sprite").left(), source.load("test"))
     }
 
     @Test
@@ -222,6 +247,20 @@ class TiledSceneSourceTest {
               "layers": [
                 { "name": "ground", "type": "tilelayer", "data": [1] },
                 { "name": "sketch", "type": "imagelayer", "image": "sketch.png", "opacity": 0.5, "offsetx": 0, "offsety": 0 }
+              ]
+            }
+        """
+
+        const val NPC_MAP = """
+            {
+              "width": 2, "height": 2, "tilewidth": 16, "tileheight": 16,
+              "tilesets": [{ "firstgid": 1, "image": "tiles.png", "columns": 8 }],
+              "layers": [
+                { "name": "objects", "type": "objectgroup", "objects": [
+                  { "name": "baker", "type": "npc", "x": 16, "y": 0, "properties": [
+                    { "name": "sprite", "type": "string", "value": "../sprites/baker.png" }, { "name": "text", "type": "string", "value": "Fresh bread!" }, { "name": "facing", "type": "string", "value": "left" }
+                  ] }
+                ] }
               ]
             }
         """

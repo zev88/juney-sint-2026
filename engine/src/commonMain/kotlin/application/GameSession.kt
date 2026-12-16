@@ -8,6 +8,7 @@ import kotlin.time.Duration
 class GameSession(private var scene: Scene, private val player: Player, private val world: World) : Game {
     private val controls = Controls()
     private var dialog: Dialog? = null
+    private var listener: Npc? = null
     private var transition: SceneTransition? = null
     private var playerCell = player.cell
 
@@ -29,7 +30,13 @@ class GameSession(private var scene: Scene, private val player: Player, private 
         controls.forgetTaps()
     }
 
-    override fun view() = GameView(scene.view(), player.view(), dialog?.view(), transition?.darkness() ?: 0f)
+    override fun view() = GameView(
+        scene = scene.view(),
+        player = player.view(),
+        dialog = dialog?.view(),
+        npcs = scene.npcViews(),
+        darkness = transition?.darkness() ?: 0f,
+    )
 
     private fun walk(elapsed: Duration) {
         player.advance(elapsed, controls.intendedDirection(), scene)
@@ -54,10 +61,19 @@ class GameSession(private var scene: Scene, private val player: Player, private 
         val openDialog = dialog
         if (openDialog != null) {
             openDialog.proceed()
-            if (openDialog.isFinished) dialog = null
+            if (openDialog.isFinished) closeDialog()
             return
         }
         if (!player.isIdle) return
-        dialog = scene.inspectableAt(player.facedTile())?.openDialog()?.takeUnless { it.isFinished }
+        val facedTile = player.facedTile()
+        listener = scene.npcAt(facedTile)?.also { it.turnTowards(player.facing) }
+        dialog = scene.inspectableAt(facedTile)?.openDialog()?.takeUnless { it.isFinished }
+        if (dialog == null) closeDialog()
+    }
+
+    private fun closeDialog() {
+        dialog = null
+        listener?.turnBack()
+        listener = null
     }
 }

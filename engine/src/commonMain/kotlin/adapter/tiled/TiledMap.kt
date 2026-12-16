@@ -9,6 +9,7 @@ import com.github.zev88.juneygift.engine.api.SceneProblem
 import com.github.zev88.juneygift.engine.spi.CellCoordinate
 import com.github.zev88.juneygift.engine.spi.ExitBlueprint
 import com.github.zev88.juneygift.engine.spi.InspectableBlueprint
+import com.github.zev88.juneygift.engine.spi.NpcBlueprint
 import com.github.zev88.juneygift.engine.spi.SceneBlueprint
 import com.github.zev88.juneygift.engine.spi.SpawnPointBlueprint
 import com.github.zev88.juneygift.engine.spi.TileReference
@@ -46,6 +47,7 @@ class TiledMap(
             spawnPoints = objects.filter { it.isSpawnPoint() }.associate { it.name to it.toSpawnPoint(sceneName, cellSize).bind() },
             inspectables = objects.filter { it.isInspectable() }.map { it.toInspectable(sceneName, cellSize).bind() },
             exits = objects.filter { it.isExit() }.map { it.toExit(sceneName, cellSize).bind() },
+            npcs = objects.filter { it.isNpc() }.map { it.toNpc(sceneName, cellSize, mapDirectory).bind() },
         )
     }
 
@@ -131,13 +133,28 @@ class TiledObject(
 
     fun isExit() = kind == EXIT_KIND
 
+    fun isNpc() = kind == NPC_KIND
+
     fun toSpawnPoint(sceneName: String, cellSize: Int): Either<SceneProblem, SpawnPointBlueprint> = either {
-        val facing = property(FACING_PROPERTY)?.let { facing ->
+        SpawnPointBlueprint(originCell(cellSize), facing(sceneName).bind())
+    }
+
+    fun toNpc(sceneName: String, cellSize: Int, mapDirectory: ResourcePath): Either<SceneProblem, NpcBlueprint> = either {
+        NpcBlueprint(
+            name = name,
+            cell = originCell(cellSize),
+            facing = facing(sceneName).bind() ?: Facing.Down,
+            spritePath = mapDirectory.resolve(requiredProperty(sceneName, SPRITE_PROPERTY).bind()).value,
+            text = requiredProperty(sceneName, TEXT_PROPERTY).bind(),
+        )
+    }
+
+    private fun facing(sceneName: String): Either<SceneProblem, Facing?> = either {
+        property(FACING_PROPERTY)?.let { facing ->
             ensureNotNull(Facing.entries.firstOrNull { it.name.equals(facing, ignoreCase = true) }) {
                 SceneProblem.UnknownFacing(sceneName, name, facing)
             }
         }
-        SpawnPointBlueprint(originCell(cellSize), facing)
     }
 
     fun toInspectable(sceneName: String, cellSize: Int): Either<SceneProblem, InspectableBlueprint> = either {
@@ -174,6 +191,8 @@ class TiledObject(
         const val SPAWN_KIND = "spawn"
         const val INSPECT_KIND = "inspect"
         const val EXIT_KIND = "exit"
+        const val NPC_KIND = "npc"
+        const val SPRITE_PROPERTY = "sprite"
         const val TEXT_PROPERTY = "text"
         const val FACING_PROPERTY = "facing"
         const val SCENE_PROPERTY = "scene"

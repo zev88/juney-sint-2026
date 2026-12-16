@@ -1,4 +1,4 @@
-package com.github.zev88.juneygift.engine.adapter.compose
+package com.github.zev88.juneygift.engine.application
 
 class TextWrapper(private val maxColumns: Int) {
 

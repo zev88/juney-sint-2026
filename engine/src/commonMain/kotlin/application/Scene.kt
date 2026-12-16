@@ -5,30 +5,37 @@ import com.github.zev88.juneygift.engine.api.TileLayerView
 import com.github.zev88.juneygift.engine.api.TileView
 import com.github.zev88.juneygift.engine.api.TilesetView
 import com.github.zev88.juneygift.engine.spi.CellCoordinate
+import com.github.zev88.juneygift.engine.spi.NpcBlueprint
 import com.github.zev88.juneygift.engine.spi.SceneBlueprint
 import com.github.zev88.juneygift.engine.spi.TileReference
-import kotlin.math.max
 
 class Scene private constructor(
     val cellSize: Int,
+    private val body: Body,
     private val widthInCells: Int,
     private val heightInCells: Int,
-    private val blockedCells: Set<CellPosition>,
+    walls: Set<CellPosition>,
     private val spawnPoints: Map<String, SpawnPoint>,
-    private val inspectables: List<Inspectable>,
+    objects: List<Inspectable>,
+    private val npcs: List<Npc>,
     private val exits: List<Exit>,
     private val view: SceneView,
 ) {
-    private val bodyInCells = max(1, CHARACTER_SIZE / cellSize)
-    private val feetInRows = max(1, bodyInCells / 2)
+    private val blockedCells = walls + npcs.flatMap { it.inspectable.cells }
+    private val inspectables = npcs.map(Npc::inspectable) + objects
 
     fun isWalkable(position: CellPosition) =
-        cellsAt(position, rows = 0..<bodyInCells).all(::isInside) && feetAt(position).none { it in blockedCells }
+        body.cellsAt(position).all(::isInside) && body.feetAt(position).none { it in blockedCells }
 
     fun spawnPoint(name: String): SpawnPoint? = spawnPoints[name]
 
     fun inspectableAt(position: CellPosition): Inspectable? =
-        inspectables.firstOrNull { inspectable -> feetAt(position).any(inspectable::covers) }
+        inspectables.firstOrNull { inspectable -> body.feetAt(position).any(inspectable::covers) }
+
+    fun npcAt(position: CellPosition): Npc? =
+        npcs.firstOrNull { npc -> body.feetAt(position).any(npc.inspectable::covers) }
+
+    fun npcViews() = npcs.map(Npc::view)
 
     fun exitAt(position: CellPosition): Destination? = exitCovering(position)?.destination
 
@@ -63,43 +70,46 @@ class Scene private constructor(
     fun inspectablesOutside(areas: Collection<Area>): List<Inspectable> =
         inspectables.filter { inspectable -> areas.none { inspectable in it.inspectables } }
 
-    private fun exitCovering(position: CellPosition) = exits.firstOrNull { exit -> feetAt(position).any(exit::covers) }
+    private fun exitCovering(position: CellPosition) = exits.firstOrNull { exit -> body.feetAt(position).any(exit::covers) }
 
     private fun isInside(cell: CellPosition) = cell.column in 0..<widthInCells && cell.row in 0..<heightInCells
 
-    private fun feetAt(position: CellPosition) = cellsAt(position, rows = bodyInCells - feetInRows..<bodyInCells)
-
-    private fun cellsAt(position: CellPosition, rows: IntRange) = (0..<bodyInCells).flatMap { column ->
-        rows.map { row -> CellPosition(position.column + column, position.row + row) }
-    }
-
     companion object {
-        const val CHARACTER_SIZE = 16
-
-        fun from(blueprint: SceneBlueprint) = Scene(
-            cellSize = blueprint.cellSize,
-            widthInCells = blueprint.widthInTiles * blueprint.tileSize / blueprint.cellSize,
-            heightInCells = blueprint.heightInTiles * blueprint.tileSize / blueprint.cellSize,
-            blockedCells = blueprint.blockedCells.map { it.toPosition() }.toSet(),
-            spawnPoints = blueprint.spawnPoints.mapValues { (_, spawnPoint) ->
-                SpawnPoint(spawnPoint.cell.toPosition(), spawnPoint.facing?.let(Direction::facing))
-            },
-            inspectables = blueprint.inspectables.map { inspectable ->
-                Inspectable(inspectable.name, inspectable.cells.toPositions(), inspectable.text)
-            },
-            exits = blueprint.exits.map { exit ->
-                Exit(exit.name, exit.cells.toPositions(), Destination(exit.sceneName, exit.spawnPoint))
-            },
-            view = SceneView(
-                widthInTiles = blueprint.widthInTiles,
-                heightInTiles = blueprint.heightInTiles,
-                tileSize = blueprint.tileSize,
+        fun from(blueprint: SceneBlueprint): Scene {
+            val body = Body(blueprint.cellSize)
+            return Scene(
                 cellSize = blueprint.cellSize,
-                characterSize = CHARACTER_SIZE,
-                tilesets = blueprint.tilesets.map { TilesetView(it.imagePath, it.columns) },
-                layers = blueprint.layers.map { layer -> TileLayerView(blueprint.widthInTiles, layer.map { it?.toView() }) },
-            ),
-        )
+                body = body,
+                widthInCells = blueprint.widthInTiles * blueprint.tileSize / blueprint.cellSize,
+                heightInCells = blueprint.heightInTiles * blueprint.tileSize / blueprint.cellSize,
+                walls = blueprint.blockedCells.map { it.toPosition() }.toSet(),
+                spawnPoints = blueprint.spawnPoints.mapValues { (_, spawnPoint) ->
+                    SpawnPoint(spawnPoint.cell.toPosition(), spawnPoint.facing?.let(Direction::facing))
+                },
+                objects = blueprint.inspectables.map { inspectable ->
+                    Inspectable(inspectable.name, inspectable.cells.toPositions(), inspectable.text)
+                },
+                npcs = blueprint.npcs.map { it.toNpc(body) },
+                exits = blueprint.exits.map { exit ->
+                    Exit(exit.name, exit.cells.toPositions(), Destination(exit.sceneName, exit.spawnPoint))
+                },
+                view = SceneView(
+                    widthInTiles = blueprint.widthInTiles,
+                    heightInTiles = blueprint.heightInTiles,
+                    tileSize = blueprint.tileSize,
+                    cellSize = blueprint.cellSize,
+                    characterSize = Body.CHARACTER_SIZE,
+                    tilesets = blueprint.tilesets.map { TilesetView(it.imagePath, it.columns) },
+                    layers = blueprint.layers.map { layer -> TileLayerView(blueprint.widthInTiles, layer.map { it?.toView() }) },
+                    npcSprites = blueprint.npcs.map(NpcBlueprint::spritePath).distinct(),
+                ),
+            )
+        }
+
+        private fun NpcBlueprint.toNpc(body: Body): Npc {
+            val position = cell.toPosition()
+            return Npc(Inspectable(name, body.feetAt(position), text), position, Direction.facing(facing), spritePath)
+        }
 
         private fun CellCoordinate.toPosition() = CellPosition(column, row)
 

@@ -4,7 +4,8 @@ import com.github.zev88.juneygift.engine.api.DialogView
 import kotlin.time.Duration
 import kotlin.time.DurationUnit
 
-class Dialog(private val pages: List<String>) {
+class Dialog(text: String, private val format: DialogFormat = DialogFormat.GAME_BOY) {
+    private val pages = format.pages(text)
     private var pageIndex = 0
     private var revealedCharacters = 0.0
 
@@ -33,6 +34,8 @@ class Dialog(private val pages: List<String>) {
         revealedCharacters = revealedCharacters.toInt(),
         isPageComplete = isPageComplete,
         hasMorePages = pageIndex < pages.lastIndex,
+        columns = format.columns,
+        lines = format.linesPerPage,
     )
 
     private companion object {

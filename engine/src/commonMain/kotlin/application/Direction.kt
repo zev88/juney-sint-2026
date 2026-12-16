@@ -9,6 +9,13 @@ enum class Direction(val columnStep: Int, val rowStep: Int, val facing: Facing) 
     Right(1, 0, Facing.Right),
     ;
 
+    fun opposite(): Direction = when (this) {
+        Up -> Down
+        Down -> Up
+        Left -> Right
+        Right -> Left
+    }
+
     companion object {
         fun facing(facing: Facing): Direction = entries.first { it.facing == facing }
     }

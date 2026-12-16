@@ -13,6 +13,7 @@ data class SceneBlueprint(
     val spawnPoints: Map<String, SpawnPointBlueprint>,
     val inspectables: List<InspectableBlueprint>,
     val exits: List<ExitBlueprint> = emptyList(),
+    val npcs: List<NpcBlueprint> = emptyList(),
 )
 
 data class TilesetBlueprint(val imagePath: String, val columns: Int)
@@ -24,5 +25,13 @@ data class CellCoordinate(val column: Int, val row: Int)
 data class SpawnPointBlueprint(val cell: CellCoordinate, val facing: Facing? = null)
 
 data class InspectableBlueprint(val name: String, val cells: Set<CellCoordinate>, val text: String)
+
+data class NpcBlueprint(
+    val name: String,
+    val cell: CellCoordinate,
+    val facing: Facing,
+    val spritePath: String,
+    val text: String,
+)
 
 data class ExitBlueprint(val name: String, val cells: Set<CellCoordinate>, val sceneName: String, val spawnPoint: String)
