@@ -7047,7 +7047,7 @@
         },
         {
           "id": 3,
-          "name": "red car",
+          "name": "piet0r's car",
           "type": "inspect",
           "x": 144,
           "y": 0,
@@ -7059,7 +7059,7 @@
             {
               "name": "text",
               "type": "string",
-              "value": "A parked red car. No gift inside."
+              "value": "Piet0r's white electric car.\n\nSo quiet, you never hear it coming!"
             }
           ]
         },
