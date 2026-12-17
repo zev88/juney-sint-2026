@@ -3,14 +3,12 @@ package com.github.zev88.juneygift.engine.application
 import arrow.core.Either
 import arrow.core.getOrElse
 import com.github.zev88.juneygift.engine.api.SceneProblem
-import com.github.zev88.juneygift.engine.spi.CellCoordinate
-import com.github.zev88.juneygift.engine.spi.ExitBlueprint
-import com.github.zev88.juneygift.engine.spi.InspectableBlueprint
-import com.github.zev88.juneygift.engine.spi.NpcBlueprint
-import com.github.zev88.juneygift.engine.spi.SceneBlueprint
-import com.github.zev88.juneygift.engine.spi.SceneSource
-import com.github.zev88.juneygift.engine.spi.SpawnPointBlueprint
-import com.github.zev88.juneygift.engine.spi.TilesetBlueprint
+import com.github.zev88.juneygift.engine.application.character.Player
+import com.github.zev88.juneygift.engine.application.scene.Direction
+import com.github.zev88.juneygift.engine.application.scene.Scene
+import com.github.zev88.juneygift.engine.application.session.GameSession
+import com.github.zev88.juneygift.engine.application.world.World
+import com.github.zev88.juneygift.engine.spi.*
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.milliseconds
 
@@ -21,22 +19,26 @@ fun blueprintOf(
     widthInTiles: Int = 5,
     heightInTiles: Int = 5,
     blockedCells: Set<CellCoordinate> = emptySet(),
-    spawnPoints: Map<String, SpawnPointBlueprint> = mapOf("start" to SpawnPointBlueprint(CellCoordinate(1, 1))),
+    spawnPoints: Map<String, SpawnPointBlueprint> = mapOf("start" to SpawnPointBlueprint(CellCoordinate(1, 1), facing = null)),
     inspectables: List<InspectableBlueprint> = emptyList(),
     exits: List<ExitBlueprint> = emptyList(),
     npcs: List<NpcBlueprint> = emptyList(),
+    events: List<EventBlueprint> = emptyList(),
+    visits: List<VisitBlueprint> = emptyList(),
 ) = SceneBlueprint(
     widthInTiles = widthInTiles,
     heightInTiles = heightInTiles,
     tileSize = 16,
     cellSize = 16,
-    tilesets = listOf(TilesetBlueprint("tiles.png", columns = 8)),
+    tilesets = listOf(TilesetBlueprint("tiles.png", columns = 8, animations = emptyMap())),
     layers = emptyList(),
     blockedCells = blockedCells,
     spawnPoints = spawnPoints,
     inspectables = inspectables,
     exits = exits,
     npcs = npcs,
+    events = events,
+    visits = visits,
 )
 
 fun sceneOf(

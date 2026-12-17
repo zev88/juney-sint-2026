@@ -4,14 +4,7 @@ import arrow.core.left
 import arrow.core.right
 import com.github.zev88.juneygift.engine.api.Facing
 import com.github.zev88.juneygift.engine.api.SceneProblem
-import com.github.zev88.juneygift.engine.spi.ExitBlueprint
-import com.github.zev88.juneygift.engine.spi.InspectableBlueprint
-import com.github.zev88.juneygift.engine.spi.NpcBlueprint
-import com.github.zev88.juneygift.engine.spi.SceneBlueprint
-import com.github.zev88.juneygift.engine.spi.SpawnPointBlueprint
-import com.github.zev88.juneygift.engine.spi.CellCoordinate
-import com.github.zev88.juneygift.engine.spi.TileReference
-import com.github.zev88.juneygift.engine.spi.TilesetBlueprint
+import com.github.zev88.juneygift.engine.spi.*
 import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -29,11 +22,15 @@ class TiledSceneSourceTest {
                 heightInTiles = 2,
                 tileSize = 16,
                 cellSize = 16,
-                tilesets = listOf(TilesetBlueprint("files/tilesets/tiles.png", columns = 8)),
+                tilesets = listOf(TilesetBlueprint("files/tilesets/tiles.png", columns = 8, animations = emptyMap())),
                 layers = listOf(listOf(TileReference(0, 0), TileReference(0, 1), null, null, null, TileReference(0, 2))),
                 blockedCells = setOf(CellCoordinate(2, 0)),
-                spawnPoints = mapOf("start" to SpawnPointBlueprint(CellCoordinate(1, 0))),
+                spawnPoints = mapOf("start" to SpawnPointBlueprint(CellCoordinate(1, 0), facing = null)),
                 inspectables = listOf(InspectableBlueprint("sign", setOf(CellCoordinate(0, 1), CellCoordinate(1, 1)), "Hello")),
+                exits = emptyList(),
+                npcs = emptyList(),
+                events = emptyList(),
+                visits = emptyList(),
             ).right(),
             source.load("test"),
         )
@@ -61,7 +58,7 @@ class TiledSceneSourceTest {
         assertEquals(
             Triple(
                 setOf(CellCoordinate(1, 0)),
-                mapOf("start" to SpawnPointBlueprint(CellCoordinate(1, 0))),
+                mapOf("start" to SpawnPointBlueprint(CellCoordinate(1, 0), facing = null)),
                 listOf(InspectableBlueprint("sign", setOf(CellCoordinate(0, 0)), "Hi")),
             ).right(),
             cells,
@@ -87,7 +84,7 @@ class TiledSceneSourceTest {
         val source = sourceWith("files/scenes/test.tmj" to NPC_MAP)
 
         assertEquals(
-            listOf(NpcBlueprint("baker", CellCoordinate(1, 0), Facing.Left, "files/sprites/baker.png", "Fresh bread!")).right(),
+            listOf(NpcBlueprint("baker", CellCoordinate(1, 0), Facing.Left, "files/sprites/baker.png", "Fresh bread!", NpcRoutine.StandingStill)).right(),
             source.load("test").map { it.npcs },
         )
     }
@@ -97,6 +94,28 @@ class TiledSceneSourceTest {
         val source = sourceWith("files/scenes/test.tmj" to NPC_MAP.replace(""", { "name": "facing", "type": "string", "value": "left" }""", ""))
 
         assertEquals(listOf(Facing.Down).right(), source.load("test").map { map -> map.npcs.map { it.facing } })
+    }
+
+    @Test
+    fun readsTileAnimations() = runTest {
+        val animated = EMBEDDED_TILESET_MAP.replace(
+            """"columns": 8 }""",
+            """"columns": 8, "tiles": [{ "id": 3, "animation": [{ "tileid": 3, "duration": 150 }, { "tileid": 4, "duration": 200 }] }] }""",
+        )
+        val source = sourceWith("files/scenes/test.tmj" to animated)
+
+        assertEquals(
+            mapOf(3 to listOf(AnimationFrameBlueprint(3, 150), AnimationFrameBlueprint(4, 200))).right(),
+            source.load("test").map { it.tilesets.single().animations },
+        )
+    }
+
+    @Test
+    fun readsWhetherAnNpcIsDancing() = runTest {
+        val dancingMap = NPC_MAP.replace(""", { "name": "facing", "type": "string", "value": "left" }""", """, { "name": "dancing", "type": "bool", "value": true }""")
+        val source = sourceWith("files/scenes/test.tmj" to dancingMap)
+
+        assertEquals(listOf(NpcRoutine.Dancing).right(), source.load("test").map { map -> map.npcs.map { it.routine } })
     }
 
     @Test

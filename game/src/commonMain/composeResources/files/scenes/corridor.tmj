@@ -1153,6 +1153,35 @@
               "value": "A plant. Someone takes good care of it."
             }
           ]
+        },
+        {
+          "id": 10,
+          "name": "diggie",
+          "type": "npc",
+          "x": 24,
+          "y": 104,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "point": true,
+          "properties": [
+            {
+              "name": "facing",
+              "type": "string",
+              "value": "left"
+            },
+            {
+              "name": "sprite",
+              "type": "string",
+              "value": "../sprites/diggie.png"
+            },
+            {
+              "name": "text",
+              "type": "string",
+              "value": "Just taking out the trash.\n\nI hope the rats at the bin outside don't attack me..."
+            }
+          ]
         }
       ],
       "opacity": 1,
@@ -1163,7 +1192,7 @@
     }
   ],
   "nextlayerid": 6,
-  "nextobjectid": 10,
+  "nextobjectid": 11,
   "orientation": "orthogonal",
   "properties": [
     {

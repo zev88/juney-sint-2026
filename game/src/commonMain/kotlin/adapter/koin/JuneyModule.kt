@@ -3,13 +3,13 @@ package com.github.zev88.juneygift.game.adapter.koin
 import com.github.zev88.juneygift.engine.adapter.compose.GameStyle
 import com.github.zev88.juneygift.engine.adapter.compose.ImageLibrary
 import com.github.zev88.juneygift.engine.adapter.tiled.TiledSceneSource
-import com.github.zev88.juneygift.engine.api.Facing
-import com.github.zev88.juneygift.engine.api.GameLauncher
-import com.github.zev88.juneygift.engine.api.WorldCheck
-import com.github.zev88.juneygift.engine.application.ReachabilityCheck
-import com.github.zev88.juneygift.engine.application.SceneGameLauncher
+import com.github.zev88.juneygift.engine.api.*
+import com.github.zev88.juneygift.engine.application.TitleMenu
+import com.github.zev88.juneygift.engine.application.world.ReachabilityCheck
+import com.github.zev88.juneygift.engine.application.world.SceneGameLauncher
 import com.github.zev88.juneygift.engine.spi.SceneSource
 import com.github.zev88.juneygift.game.adapter.compose.JuneyStyle
+import com.github.zev88.juneygift.game.adapter.compose.JuneyTitle
 import juney_sint_2026.game.generated.resources.Res
 import org.koin.dsl.module
 
@@ -24,6 +24,7 @@ val juneyModule = module {
     single<WorldCheck> { ReachabilityCheck(get(), firstScene = FIRST_SCENE, spawnPoint = START) }
     single { ImageLibrary(::readResource) }
     single<GameStyle> { JuneyStyle.style }
+    factory<TitleScreen> { TitleMenu(JuneyTitle.texts, Settings(Language.English, music = true)) }
 }
 
 private suspend fun readResource(path: String): ByteArray = Res.readBytes(path)

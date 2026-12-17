@@ -11,7 +11,7 @@
   "tilewidth": 8,
   "tileheight": 8,
   "nextlayerid": 6,
-  "nextobjectid": 12,
+  "nextobjectid": 15,
   "tilesets": [
     {
       "firstgid": 1,
@@ -4232,8 +4232,8 @@
         0,
         0,
         0,
-        0,
-        0,
+        238,
+        239,
         104,
         105,
         106,
@@ -4280,8 +4280,8 @@
         0,
         0,
         0,
-        0,
-        0,
+        254,
+        255,
         120,
         121,
         122,
@@ -5973,34 +5973,6 @@
         0,
         0,
         0,
-        0,
-        0,
-        1,
-        1,
-        1,
-        1,
-        1,
-        1,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        1,
-        1,
-        1,
-        1,
-        1,
-        1,
-        1,
-        1,
         1,
         1,
         1,
@@ -6021,8 +5993,36 @@
         0,
         0,
         0,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
         0,
         0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        1,
+        1,
         1,
         1,
         1,
@@ -7210,6 +7210,82 @@
               "name": "facing",
               "type": "string",
               "value": "left"
+            }
+          ]
+        },
+        {
+          "id": 12,
+          "name": "piet0r",
+          "type": "npc",
+          "x": 160,
+          "y": 32,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "point": true,
+          "properties": [
+            {
+              "name": "facing",
+              "type": "string",
+              "value": "down"
+            },
+            {
+              "name": "sprite",
+              "type": "string",
+              "value": "../sprites/piet0r.png"
+            },
+            {
+              "name": "text",
+              "type": "string",
+              "value": "I just came to drop off Grelebees."
+            }
+          ]
+        },
+        {
+          "id": 13,
+          "name": "Grelebees",
+          "type": "npc",
+          "x": 176,
+          "y": 32,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "point": true,
+          "properties": [
+            {
+              "name": "facing",
+              "type": "string",
+              "value": "down"
+            },
+            {
+              "name": "sprite",
+              "type": "string",
+              "value": "../sprites/grelebees.png"
+            },
+            {
+              "name": "text",
+              "type": "string",
+              "value": "I'm so excited about the gift!"
+            }
+          ]
+        },
+        {
+          "id": 14,
+          "name": "green bin",
+          "type": "inspect",
+          "x": 208,
+          "y": 112,
+          "width": 16,
+          "height": 16,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "text",
+              "type": "string",
+              "value": "A green wheelie bin.\n\nSomething is rustling inside..."
             }
           ]
         }

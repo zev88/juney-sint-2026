@@ -6,14 +6,7 @@ import arrow.core.raise.ensure
 import arrow.core.raise.ensureNotNull
 import com.github.zev88.juneygift.engine.api.Facing
 import com.github.zev88.juneygift.engine.api.SceneProblem
-import com.github.zev88.juneygift.engine.spi.CellCoordinate
-import com.github.zev88.juneygift.engine.spi.ExitBlueprint
-import com.github.zev88.juneygift.engine.spi.InspectableBlueprint
-import com.github.zev88.juneygift.engine.spi.NpcBlueprint
-import com.github.zev88.juneygift.engine.spi.SceneBlueprint
-import com.github.zev88.juneygift.engine.spi.SpawnPointBlueprint
-import com.github.zev88.juneygift.engine.spi.TileReference
-import com.github.zev88.juneygift.engine.spi.TilesetBlueprint
+import com.github.zev88.juneygift.engine.spi.*
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.JsonPrimitive
@@ -33,21 +26,23 @@ class TiledMap(
     fun toBlueprint(sceneName: String, mapDirectory: ResourcePath): Either<SceneProblem, SceneBlueprint> = either {
         val cellSize = cellSize()
         ensure(cellSize % tileSize == 0) { SceneProblem.MisalignedCellSize(sceneName, cellSize, tileSize) }
-        val tilesPerCell = cellSize / tileSize
-        val globalIds = GlobalTileIds(tilesets)
-        val objects = layers.flatMap { it.objects }
+        val map = MapContext(sceneName, cellSize, mapDirectory, width, cellSize / tileSize, GlobalTileIds(tilesets))
+        val found = SceneContents()
+        layers.forEach { it.placeIn(map, found).bind() }
         SceneBlueprint(
             widthInTiles = width,
             heightInTiles = height,
             tileSize = tileSize,
             cellSize = cellSize,
             tilesets = tilesets.map { it.toBlueprint(sceneName, mapDirectory).bind() },
-            layers = layers.filter { it.isVisualTileLayer() }.map { it.tileReferences(globalIds) },
-            blockedCells = layers.filter { it.isCollisionLayer() }.flatMap { it.occupiedCells(width, tilesPerCell) }.toSet(),
-            spawnPoints = objects.filter { it.isSpawnPoint() }.associate { it.name to it.toSpawnPoint(sceneName, cellSize).bind() },
-            inspectables = objects.filter { it.isInspectable() }.map { it.toInspectable(sceneName, cellSize).bind() },
-            exits = objects.filter { it.isExit() }.map { it.toExit(sceneName, cellSize).bind() },
-            npcs = objects.filter { it.isNpc() }.map { it.toNpc(sceneName, cellSize, mapDirectory).bind() },
+            layers = found.paintedLayers,
+            blockedCells = found.blockedCells,
+            spawnPoints = found.spawnPoints,
+            inspectables = found.inspectables,
+            exits = found.exits,
+            npcs = found.npcs,
+            events = found.events,
+            visits = found.visits,
         )
     }
 
@@ -64,15 +59,29 @@ class TiledTileset(
     @SerialName("firstgid") private val firstGlobalId: Int,
     private val image: String? = null,
     private val columns: Int = 0,
+    private val tiles: List<TiledTile> = emptyList(),
 ) {
     fun toBlueprint(sceneName: String, mapDirectory: ResourcePath): Either<SceneProblem, TilesetBlueprint> = either {
         val imagePath = ensureNotNull(image) { SceneProblem.ExternalTileset(sceneName) }
-        TilesetBlueprint(mapDirectory.resolve(imagePath).value, columns)
+        val animations = tiles.filter(TiledTile::isAnimated).associate { it.id to it.animationFrames() }
+        TilesetBlueprint(mapDirectory.resolve(imagePath).value, columns, animations)
     }
 
     fun startsAtOrBefore(globalId: Int) = firstGlobalId <= globalId
 
     fun localIndexOf(globalId: Int) = globalId - firstGlobalId
+}
+
+@Serializable
+class TiledTile(val id: Int, private val animation: List<TiledAnimationFrame> = emptyList()) {
+    fun isAnimated() = animation.isNotEmpty()
+
+    fun animationFrames() = animation.map(TiledAnimationFrame::toBlueprint)
+}
+
+@Serializable
+class TiledAnimationFrame(@SerialName("tileid") private val tileId: Int, private val duration: Int) {
+    fun toBlueprint() = AnimationFrameBlueprint(tileId, duration)
 }
 
 class GlobalTileIds(private val tilesets: List<TiledTileset>) {
@@ -98,20 +107,13 @@ class TiledLayer(
     private val data: List<Long> = emptyList(),
     val objects: List<TiledObject> = emptyList(),
 ) {
-    fun isCollisionLayer() = type == TILE_LAYER && name.equals(COLLISION_LAYER_NAME, ignoreCase = true)
-
-    fun isVisualTileLayer() = type == TILE_LAYER && visible && !isCollisionLayer()
+    fun placeIn(map: MapContext, found: SceneContents) = TiledLayerKind.of(type, name, visible).place(this, map, found)
 
     fun tileReferences(globalIds: GlobalTileIds) = data.map(globalIds::referenceOf)
 
     fun occupiedCells(widthInTiles: Int, tilesPerCell: Int) = data.withIndex()
         .filter { it.value != 0L }
         .map { CellCoordinate(it.index % widthInTiles / tilesPerCell, it.index / widthInTiles / tilesPerCell) }
-
-    internal companion object {
-        const val TILE_LAYER = "tilelayer"
-        const val COLLISION_LAYER_NAME = "collision"
-    }
 }
 
 @Serializable
@@ -127,27 +129,24 @@ class TiledObject(
 ) {
     private val kind get() = type.ifEmpty { className }
 
-    fun isSpawnPoint() = kind == SPAWN_KIND
+    fun placeIn(map: MapContext, found: SceneContents) = TiledObjectKind.named(kind).place(this, map, found)
 
-    fun isInspectable() = kind == INSPECT_KIND
-
-    fun isExit() = kind == EXIT_KIND
-
-    fun isNpc() = kind == NPC_KIND
-
-    fun toSpawnPoint(sceneName: String, cellSize: Int): Either<SceneProblem, SpawnPointBlueprint> = either {
-        SpawnPointBlueprint(originCell(cellSize), facing(sceneName).bind())
+    fun toSpawnPoint(map: MapContext): Either<SceneProblem, SpawnPointBlueprint> = either {
+        SpawnPointBlueprint(originCell(map.cellSize), facing(map.sceneName).bind())
     }
 
-    fun toNpc(sceneName: String, cellSize: Int, mapDirectory: ResourcePath): Either<SceneProblem, NpcBlueprint> = either {
+    fun toNpc(map: MapContext): Either<SceneProblem, NpcBlueprint> = either {
         NpcBlueprint(
             name = name,
-            cell = originCell(cellSize),
-            facing = facing(sceneName).bind() ?: Facing.Down,
-            spritePath = mapDirectory.resolve(requiredProperty(sceneName, SPRITE_PROPERTY).bind()).value,
-            text = requiredProperty(sceneName, TEXT_PROPERTY).bind(),
+            cell = originCell(map.cellSize),
+            facing = facing(map.sceneName).bind() ?: Facing.Down,
+            spritePath = map.mapDirectory.resolve(requiredProperty(map.sceneName, SPRITE_PROPERTY).bind()).value,
+            text = requiredProperty(map.sceneName, TEXT_PROPERTY).bind(),
+            routine = routine(),
         )
     }
+
+    private fun routine() = ROUTINES.getValue(property(DANCING_PROPERTY).toBoolean())
 
     private fun facing(sceneName: String): Either<SceneProblem, Facing?> = either {
         property(FACING_PROPERTY)?.let { facing ->
@@ -157,16 +156,32 @@ class TiledObject(
         }
     }
 
-    fun toInspectable(sceneName: String, cellSize: Int): Either<SceneProblem, InspectableBlueprint> = either {
-        InspectableBlueprint(name, coveredCells(cellSize), requiredProperty(sceneName, TEXT_PROPERTY).bind())
+    fun toInspectable(map: MapContext): Either<SceneProblem, InspectableBlueprint> = either {
+        InspectableBlueprint(name, coveredCells(map.cellSize), requiredProperty(map.sceneName, TEXT_PROPERTY).bind())
     }
 
-    fun toExit(sceneName: String, cellSize: Int): Either<SceneProblem, ExitBlueprint> = either {
+    fun toExit(map: MapContext): Either<SceneProblem, ExitBlueprint> = either {
         ExitBlueprint(
             name = name,
-            cells = coveredCells(cellSize),
-            sceneName = requiredProperty(sceneName, SCENE_PROPERTY).bind(),
-            spawnPoint = requiredProperty(sceneName, SPAWN_PROPERTY).bind(),
+            cells = coveredCells(map.cellSize),
+            sceneName = requiredProperty(map.sceneName, SCENE_PROPERTY).bind(),
+            spawnPoint = requiredProperty(map.sceneName, SPAWN_PROPERTY).bind(),
+        )
+    }
+
+    fun toEvent(map: MapContext): Either<SceneProblem, EventBlueprint> = either {
+        EventBlueprint(coveredCells(map.cellSize), requiredProperty(map.sceneName, EVENT_PROPERTY).bind())
+    }
+
+    fun toVisit(map: MapContext): Either<SceneProblem, VisitBlueprint> = either {
+        VisitBlueprint(
+            cells = coveredCells(map.cellSize),
+            visitor = requiredProperty(map.sceneName, VISITOR_PROPERTY).bind(),
+            letter = requiredProperty(map.sceneName, LETTER_PROPERTY).bind(),
+            event = requiredProperty(map.sceneName, EVENT_PROPERTY).bind(),
+            farewell = requiredProperty(map.sceneName, FAREWELL_PROPERTY).bind(),
+            leaveBy = requiredProperty(map.sceneName, LEAVE_BY_PROPERTY).bind(),
+            reveals = requiredProperty(map.sceneName, REVEALS_PROPERTY).bind(),
         )
     }
 
@@ -188,15 +203,19 @@ class TiledObject(
     private fun property(propertyName: String): String? = properties.firstOrNull { it.name == propertyName }?.text()
 
     internal companion object {
-        const val SPAWN_KIND = "spawn"
-        const val INSPECT_KIND = "inspect"
-        const val EXIT_KIND = "exit"
-        const val NPC_KIND = "npc"
         const val SPRITE_PROPERTY = "sprite"
         const val TEXT_PROPERTY = "text"
         const val FACING_PROPERTY = "facing"
+        const val DANCING_PROPERTY = "dancing"
         const val SCENE_PROPERTY = "scene"
         const val SPAWN_PROPERTY = "spawn"
+        const val EVENT_PROPERTY = "event"
+        const val VISITOR_PROPERTY = "visitor"
+        const val LETTER_PROPERTY = "letter"
+        const val LEAVE_BY_PROPERTY = "leaveBy"
+        const val FAREWELL_PROPERTY = "farewell"
+        const val REVEALS_PROPERTY = "reveals"
+        val ROUTINES = mapOf(true to NpcRoutine.Dancing, false to NpcRoutine.StandingStill)
     }
 }
 

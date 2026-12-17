@@ -1,7 +1,7 @@
 package com.github.zev88.juneygift.engine.adapter.tiled
 
-import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.Test
 
 class ResourcePathTest {
 

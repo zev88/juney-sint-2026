@@ -8,6 +8,7 @@ import androidx.compose.ui.graphics.Canvas
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.Paint
+import com.github.zev88.juneygift.engine.adapter.compose.world.ColorKey
 import kotlinx.coroutines.CancellationException
 import org.jetbrains.compose.resources.decodeToImageBitmap
 
@@ -16,10 +17,13 @@ class ImageLibrary(private val readFile: suspend (String) -> ByteArray) {
 
     operator fun get(path: String): ImageBitmap? = images[path]
 
-    suspend fun load(path: String, colorKey: ColorKey? = null) {
+    suspend fun load(path: String) = store(path) { it }
+
+    suspend fun load(path: String, colorKey: ColorKey) = store(path) { it.keyedBy(colorKey) }
+
+    private suspend fun store(path: String, prepare: (ImageBitmap) -> ImageBitmap) {
         if (path in images) return
-        val decoded = readFile(path).decodeToImageBitmap()
-        images[path] = colorKey?.let { decoded.keyedBy(it) } ?: decoded
+        images[path] = prepare(readFile(path).decodeToImageBitmap())
     }
 
     suspend fun loadIfPresent(path: String) {

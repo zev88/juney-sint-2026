@@ -12,17 +12,25 @@ data class SceneBlueprint(
     val blockedCells: Set<CellCoordinate>,
     val spawnPoints: Map<String, SpawnPointBlueprint>,
     val inspectables: List<InspectableBlueprint>,
-    val exits: List<ExitBlueprint> = emptyList(),
-    val npcs: List<NpcBlueprint> = emptyList(),
+    val exits: List<ExitBlueprint>,
+    val npcs: List<NpcBlueprint>,
+    val events: List<EventBlueprint>,
+    val visits: List<VisitBlueprint>,
 )
 
-data class TilesetBlueprint(val imagePath: String, val columns: Int)
+data class TilesetBlueprint(
+    val imagePath: String,
+    val columns: Int,
+    val animations: Map<Int, List<AnimationFrameBlueprint>>,
+)
+
+data class AnimationFrameBlueprint(val tile: Int, val durationMillis: Int)
 
 data class TileReference(val tileset: Int, val tile: Int)
 
 data class CellCoordinate(val column: Int, val row: Int)
 
-data class SpawnPointBlueprint(val cell: CellCoordinate, val facing: Facing? = null)
+data class SpawnPointBlueprint(val cell: CellCoordinate, val facing: Facing?)
 
 data class InspectableBlueprint(val name: String, val cells: Set<CellCoordinate>, val text: String)
 
@@ -32,6 +40,21 @@ data class NpcBlueprint(
     val facing: Facing,
     val spritePath: String,
     val text: String,
+    val routine: NpcRoutine,
 )
 
+enum class NpcRoutine { StandingStill, Dancing }
+
 data class ExitBlueprint(val name: String, val cells: Set<CellCoordinate>, val sceneName: String, val spawnPoint: String)
+
+data class EventBlueprint(val cells: Set<CellCoordinate>, val event: String)
+
+data class VisitBlueprint(
+    val cells: Set<CellCoordinate>,
+    val visitor: String,
+    val letter: String,
+    val event: String,
+    val farewell: String,
+    val leaveBy: String,
+    val reveals: String,
+)

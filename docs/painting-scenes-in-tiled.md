@@ -12,7 +12,7 @@ Scenes live in `game/src/commonMain/composeResources/files/scenes/*.tmj` and are
 | Tilesets | As many as you like, all **embedded** in the map. |
 | Tile layers (`ground`, `decor`, …) | Drawn from top to bottom of the layer list. |
 | `collision` tile layer | Not drawn. A cell is blocked when any tile inside it is painted, with any tileset. Paint it with the one-tile `collision` tileset (`tilesets/collision.png`, a red X). |
-| `objects` object layer | `spawn` points (`start`), optionally with a `facing` property (`up`, `down`, `left`, `right`). `inspect` rectangles with a `text` property; blank lines in `text` split pages, and every page shows at most 2 lines of 17 characters: longer text is wrapped between words and continues on the next page. `exit` rectangles with `scene` and `spawn` properties: stepping on them fades to black and moves Juney to that spawn point of that scene. Exit cells must stay free in `collision`. |
+| `objects` object layer | `spawn` points (`start`), optionally with a `facing` property (`up`, `down`, `left`, `right`). `inspect` rectangles with a `text` property; blank lines in `text` split pages, and every page shows at most 2 lines of 17 characters: longer text is wrapped between words and continues on the next page. `exit` rectangles with `scene` and `spawn` properties: stepping on them fades to black and moves Juney to that spawn point of that scene. Exit cells must stay free in `collision`. `event` rectangles with an `event` property: the first time Juney steps on them the story runs that event once (`puzzle` opens the logo jigsaw). `visit` rectangles with `visitor` (the name of an `npc`), `letter`, `event`, `farewell`, `leaveBy` (the name of an `exit`) and `reveals` (the name of an `inspect` object): the first time Juney steps on them the visitor shows a `!`, walks up to her, says its `text`, hands over the `letter` (blank lines split stanzas, two stanzas per page), the story runs the `event`, the visitor says the `farewell`, walks out through that exit and is gone, and from then on a bobbing arrow points at the revealed object. Leave room around the spot so the visitor can walk past Juney; "check maps" reports a visit that can't play out. |
 
 Image layers are ignored by the game, so they work as tracing references.
 
@@ -23,10 +23,12 @@ A standing character that turns towards Juney when she talks to it is an `npc` *
 
 | Property | Meaning |
 |---|---|
+| name | Its nickname. The dialog starts with it, e.g. `diggie: Just taking out the trash.` |
 | position | The top-left corner of the character's 16×16 px body, like a `spawn` point. Its feet (the bottom 16×8 px) block walking. |
 | `sprite` | Its sprite sheet, relative to the map, e.g. `../sprites/baker.png`. Same layout as `sprites/juney.png`: 10 frames of 16×16 px with 1 px between them (down ×3, up ×3, left ×2, right ×2), background `#FF7F27`. A standing character only shows frames 2 (down), 5 (up), 7 (left) and 9 (right), counting from 1; the other frames can be copies. |
 | `text` | What it says, with the same page rules as `inspect`. |
 | `facing` | Optional: the direction it faces when nobody talks to it (`up`, `down`, `left`, `right`; default `down`). |
+| `dancing` | Optional `bool`: when `true` it spins down, left, up, right on the beat, starting from `facing`, and stops while it talks. |
 
 When Juney presses A in front of it, it turns to face her, talks, and goes back to its `facing`
 when the dialog closes. To turn one of the characters drawn in `awesome-space-drawing.png` into
@@ -37,6 +39,13 @@ where it stood. **check maps** reports an `npc` that can't be reached like any o
 `tilesets/awesome-space-drawing.png` (256×400 px, one drawing pixel per game pixel) tile by tile in
 the same place. To change the room, edit that PNG and keep its size; the map follows. If walls or
 furniture move, adjust `collision` to match. The original scan is `game/reference/awesome-space-center.png`.
+
+## Animating tiles
+
+Tiles animate the way Tiled shows them: select a tile in the tileset, open **Tile Animation Editor**
+and drag in the frames with their durations. Paint the first tile in a layer and the game plays the
+loop. The fireplace in the green room uses `tilesets/fireplace.png`: four 16×16 frames side by side,
+so each of its four 8×8 tiles steps two tiles to the right every 150 ms.
 
 ## Preparing a tileset sheet
 

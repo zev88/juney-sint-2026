@@ -26,4 +26,10 @@ sealed interface WorldProblem {
         override val description get() =
             "After arriving at spawn point '$spawnPoint' in scene '$sceneName', the player can't walk back to the start."
     }
+
+    data class StuckVisit(val sceneName: String, val visitor: String) : WorldProblem {
+        override val description get() =
+            "The visit of '$visitor' in scene '$sceneName' can't play out: its exit or revealed object is missing, or from " +
+                "some spot of its area the visitor can't walk up to the player and out through its exit without walking through the player."
+    }
 }

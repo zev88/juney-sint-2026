@@ -1,12 +1,19 @@
 package com.github.zev88.juneygift.engine.api
 
+import kotlin.time.Duration
+
 data class GameView(
     val scene: SceneView,
     val player: PlayerView,
     val dialog: DialogView?,
+    val letter: LetterView?,
     val npcs: List<NpcView>,
+    val marks: List<MarkView>,
     val darkness: Float,
+    val clock: Duration,
 )
+
+data class MarkView(val column: Float, val row: Float)
 
 class SceneView(
     val widthInTiles: Int,
@@ -16,10 +23,32 @@ class SceneView(
     val characterSize: Int,
     val tilesets: List<TilesetView>,
     val layers: List<TileLayerView>,
-    val npcSprites: List<String> = emptyList(),
+    val npcSprites: List<String>,
 )
 
-data class TilesetView(val imagePath: String, val columns: Int)
+data class TilesetView(
+    val imagePath: String,
+    val columns: Int,
+    private val animations: Map<Int, TileAnimation>,
+) {
+    fun tileShownAt(index: Int, clock: Duration) = animations[index]?.tileAt(clock) ?: index
+}
+
+class TileAnimation(private val frames: List<AnimationFrame>) {
+    private val cycle = frames.fold(Duration.ZERO) { total, frame -> total + frame.duration }
+
+    fun tileAt(clock: Duration): Int {
+        if (cycle == Duration.ZERO) return frames.first().tile
+        var remaining = clock.inWholeMilliseconds % cycle.inWholeMilliseconds
+        frames.forEach { frame ->
+            if (remaining < frame.duration.inWholeMilliseconds) return frame.tile
+            remaining -= frame.duration.inWholeMilliseconds
+        }
+        return frames.last().tile
+    }
+}
+
+data class AnimationFrame(val tile: Int, val duration: Duration)
 
 data class TileView(val tileset: Int, val index: Int)
 
@@ -45,6 +74,8 @@ data class NpcView(
     val row: Float,
     val facing: Facing,
     val spritePath: String,
+    val walkFrame: Int,
+    val isAlerted: Boolean,
 )
 
 data class DialogView(
