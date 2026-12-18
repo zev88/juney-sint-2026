@@ -3,6 +3,8 @@ package com.github.zev88.juneygift.game.adapter.koin
 import com.github.zev88.juneygift.engine.adapter.compose.GameStyle
 import com.github.zev88.juneygift.engine.adapter.compose.ImageLibrary
 import com.github.zev88.juneygift.engine.adapter.browser.BrowserMusicPlayer
+import com.github.zev88.juneygift.engine.adapter.browser.AudioLoop
+import com.github.zev88.juneygift.engine.adapter.browser.DocumentGestures
 import com.github.zev88.juneygift.engine.adapter.browser.BrowserSessionStorage
 import com.github.zev88.juneygift.engine.adapter.i18n.JsonPhrasebookSource
 import com.github.zev88.juneygift.engine.adapter.storage.JsonMemory
@@ -28,7 +30,7 @@ val juneyModule = module {
     single<SceneSource> { TiledSceneSource(::readResource) }
     single<PhrasebookSource> { JsonPhrasebookSource(::readResource) }
     single<Memory> { JsonMemory(BrowserSessionStorage) }
-    single<MusicPlayer> { BrowserMusicPlayer { track -> Res.getUri("files/music/$track") } }
+    single<MusicPlayer> { BrowserMusicPlayer({ track -> AudioLoop(Res.getUri("files/music/$track")) }, DocumentGestures) }
     single<ConsoleLauncher> {
         ConsoleAssembly(
             gameLauncher = SceneGameLauncher(get(), firstScene = FIRST_SCENE, spawnPoint = START, initialFacing = Facing.Right),
