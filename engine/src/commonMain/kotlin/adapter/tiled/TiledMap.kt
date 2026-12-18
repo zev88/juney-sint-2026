@@ -43,14 +43,19 @@ class TiledMap(
             npcs = found.npcs,
             events = found.events,
             visits = found.visits,
+            music = ensureNotNull(property(MUSIC_PROPERTY)) { SceneProblem.MissingProperty(sceneName, MAP_OBJECT, MUSIC_PROPERTY) },
         )
     }
 
     private fun cellSize(): Int =
-        properties.firstOrNull { it.name == CELL_SIZE_PROPERTY }?.text()?.toIntOrNull() ?: tileSize
+        property(CELL_SIZE_PROPERTY)?.toIntOrNull() ?: tileSize
+
+    private fun property(name: String): String? = properties.firstOrNull { it.name == name }?.text()
 
     internal companion object {
         const val CELL_SIZE_PROPERTY = "cellSize"
+        const val MUSIC_PROPERTY = "music"
+        const val MAP_OBJECT = "the map"
     }
 }
 
@@ -182,6 +187,7 @@ class TiledObject(
             farewell = requiredProperty(map.sceneName, FAREWELL_PROPERTY).bind(),
             leaveBy = requiredProperty(map.sceneName, LEAVE_BY_PROPERTY).bind(),
             reveals = requiredProperty(map.sceneName, REVEALS_PROPERTY).bind(),
+            hint = requiredProperty(map.sceneName, HINT_PROPERTY).bind(),
         )
     }
 
@@ -215,6 +221,7 @@ class TiledObject(
         const val LEAVE_BY_PROPERTY = "leaveBy"
         const val FAREWELL_PROPERTY = "farewell"
         const val REVEALS_PROPERTY = "reveals"
+        const val HINT_PROPERTY = "hint"
         val ROUTINES = mapOf(true to NpcRoutine.Dancing, false to NpcRoutine.StandingStill)
     }
 }

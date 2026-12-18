@@ -23,6 +23,7 @@ class SceneTest {
             npcs = emptyList(),
             events = emptyList(),
             visits = emptyList(),
+            music = "inside",
         ),
     )
 
@@ -55,6 +56,7 @@ class SceneTest {
                 npcs = emptyList(),
                 events = emptyList(),
                 visits = emptyList(),
+                music = "inside",
             ),
         )
 

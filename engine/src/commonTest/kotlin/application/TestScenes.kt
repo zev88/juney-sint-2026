@@ -6,6 +6,7 @@ import com.github.zev88.juneygift.engine.api.SceneProblem
 import com.github.zev88.juneygift.engine.application.character.Player
 import com.github.zev88.juneygift.engine.application.scene.Direction
 import com.github.zev88.juneygift.engine.application.scene.Scene
+import com.github.zev88.juneygift.engine.application.session.Backstage
 import com.github.zev88.juneygift.engine.application.session.GameSession
 import com.github.zev88.juneygift.engine.application.world.World
 import com.github.zev88.juneygift.engine.spi.*
@@ -25,6 +26,7 @@ fun blueprintOf(
     npcs: List<NpcBlueprint> = emptyList(),
     events: List<EventBlueprint> = emptyList(),
     visits: List<VisitBlueprint> = emptyList(),
+    music: String = "inside",
 ) = SceneBlueprint(
     widthInTiles = widthInTiles,
     heightInTiles = heightInTiles,
@@ -39,6 +41,7 @@ fun blueprintOf(
     npcs = npcs,
     events = events,
     visits = visits,
+    music = music,
 )
 
 fun sceneOf(
@@ -49,8 +52,10 @@ fun sceneOf(
     npcs: List<NpcBlueprint> = emptyList(),
 ) = Scene.from(blueprintOf(widthInTiles, heightInTiles, blockedCells, inspectables = inspectables, npcs = npcs))
 
-fun sessionIn(scene: Scene, player: Player, vararg scenes: Pair<String, Scene>) =
-    GameSession(scene, player, World.connecting(mapOf("here" to scene, *scenes)).getOrElse { error(it.description) })
+fun sessionIn(scene: Scene, player: Player, vararg scenes: Pair<String, Scene>) = sessionIn(scene, player, backstageWith(), *scenes)
+
+fun sessionIn(scene: Scene, player: Player, backstage: Backstage, vararg scenes: Pair<String, Scene>) =
+    GameSession(scene, player, World.connecting(mapOf("here" to scene, *scenes)).getOrElse { error(it.description) }, backstage)
 
 fun Player.hold(direction: Direction, scene: Scene, duration: Duration) {
     var elapsed = Duration.ZERO

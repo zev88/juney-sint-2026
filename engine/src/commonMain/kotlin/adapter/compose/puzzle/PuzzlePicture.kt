@@ -21,6 +21,7 @@ import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntSize
 import com.github.zev88.juneygift.engine.adapter.compose.GameStyle
 import com.github.zev88.juneygift.engine.adapter.compose.ImageLibrary
+import com.github.zev88.juneygift.engine.adapter.compose.text.DialogBox
 import com.github.zev88.juneygift.engine.api.FrameCell
 import com.github.zev88.juneygift.engine.api.PlacedPiece
 import com.github.zev88.juneygift.engine.api.PuzzleView
@@ -44,6 +45,7 @@ internal fun PuzzlePicture(view: PuzzleView, images: ImageLibrary, style: GameSt
                 val board = PuzzleBoard(view, picture, style, fontImage)
                 Canvas(Modifier.fillMaxSize()) { board.draw(this, scale) }
             }
+            view.dialog?.let { DialogBox(it, scale, images, style, Modifier.align(Alignment.BottomCenter)) }
         }
     }
 }

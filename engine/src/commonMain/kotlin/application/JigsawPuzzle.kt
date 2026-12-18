@@ -1,14 +1,16 @@
 package com.github.zev88.juneygift.engine.application
 
 import com.github.zev88.juneygift.engine.api.*
+import com.github.zev88.juneygift.engine.application.text.Dialog
 import kotlin.random.Random
+import kotlin.time.Duration
 
-class JigsawPuzzle(scatter: Random, private val whenDone: () -> Unit) : Controllable {
+class JigsawPuzzle(scatter: Random, instructions: Dialog, private val whenDone: () -> Unit) : Controllable {
     private val heldButtons = mutableSetOf<Button>()
     private val placed = mutableMapOf<FrameCell, Int>()
     private var cursor = FrameCell(0, 0)
     private var hand: Hand = EmptyHand()
-    private var stage: Stage = Solving()
+    private var stage: Stage = Reading(instructions)
 
     init {
         RING.shuffled(scatter).zip(PIECES).forEach { (cell, piece) -> placed[cell] = piece }
@@ -22,6 +24,8 @@ class JigsawPuzzle(scatter: Random, private val whenDone: () -> Unit) : Controll
         heldButtons.remove(button)
     }
 
+    fun advance(elapsed: Duration) = stage.advance(elapsed)
+
     fun view() = PuzzleView(
         frameSize = FRAME_SIZE,
         boardSize = BOARD_SIZE,
@@ -29,6 +33,7 @@ class JigsawPuzzle(scatter: Random, private val whenDone: () -> Unit) : Controll
         cursor = cursor,
         heldPiece = hand.piece,
         isSolved = stage.isSolved,
+        dialog = stage.dialog,
     )
 
     private fun checkSolved() {
@@ -37,7 +42,19 @@ class JigsawPuzzle(scatter: Random, private val whenDone: () -> Unit) : Controll
 
     private interface Stage {
         val isSolved: Boolean
+        val dialog: DialogView? get() = null
         fun press(button: Button)
+        fun advance(elapsed: Duration) = Unit
+    }
+
+    private inner class Reading(private val instructions: Dialog) : Stage {
+        override val isSolved = false
+        override val dialog get() = instructions.view()
+        private val commands: Map<Button, () -> Unit> = mapOf(Button.Action to { instructions.proceed { stage = Solving() } })
+
+        override fun press(button: Button) = commands[button]?.invoke() ?: Unit
+
+        override fun advance(elapsed: Duration) = instructions.advance(elapsed)
     }
 
     private inner class Solving : Stage {

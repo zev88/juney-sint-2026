@@ -1,6 +1,7 @@
 package com.github.zev88.juneygift.engine.application.scene
 
-object Routes {
+object
+Routes {
     fun find(from: CellPosition, canStand: (CellPosition) -> Boolean, isGoal: (CellPosition) -> Boolean): List<CellPosition> {
         val cameFrom = mutableMapOf<CellPosition, CellPosition>()
         val reached = mutableSetOf(from)

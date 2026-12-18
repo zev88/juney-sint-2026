@@ -16,6 +16,7 @@ data class SceneBlueprint(
     val npcs: List<NpcBlueprint>,
     val events: List<EventBlueprint>,
     val visits: List<VisitBlueprint>,
+    val music: String,
 )
 
 data class TilesetBlueprint(
@@ -57,4 +58,5 @@ data class VisitBlueprint(
     val farewell: String,
     val leaveBy: String,
     val reveals: String,
+    val hint: String,
 )

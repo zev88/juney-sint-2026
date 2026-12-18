@@ -1,6 +1,7 @@
 package com.github.zev88.juneygift.engine.application.character
 
 import com.github.zev88.juneygift.engine.api.PlayerView
+import com.github.zev88.juneygift.engine.api.Progress
 import com.github.zev88.juneygift.engine.application.scene.CellPosition
 import com.github.zev88.juneygift.engine.application.scene.Direction
 import com.github.zev88.juneygift.engine.application.scene.Scene
@@ -28,6 +29,12 @@ class Player(private var position: CellPosition, facing: Direction) {
         facing = spawnPoint.facing ?: facing
         state = Standing()
     }
+
+    fun returnTo(progress: Progress) =
+        appearAt(SpawnPoint(CellPosition(progress.column, progress.row), Direction.facing(progress.facing)))
+
+    fun progressIn(sceneName: String, finished: Set<String>) =
+        Progress(sceneName, position.column, position.row, facing.facing, finished)
 
     fun advance(elapsed: Duration, intent: Direction?, scene: Scene) = state.advance(elapsed, intent, scene)
 

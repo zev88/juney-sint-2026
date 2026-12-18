@@ -16,11 +16,11 @@ import kotlin.test.assertIs
 import kotlin.test.assertNull
 
 class ConsoleSessionTest {
-    private val texts = TitleTexts("Juney's", "Sinterklaas", "2026", "Start", "Continue", Switch("Music: on", "Music: off"), "Instructions", "Language: English", "A gift game.")
-    private val title = TitleMenu(mapOf(Language.English to texts), Settings(Language.English, music = true))
+    private val texts = TitleTexts("Juney's", "Sinterklaas", "2026", "Start", "Start over", "Continue", Switch("Music: on", "Music: off"), "Instructions", "Language: English", "A gift game.")
+    private val title = TitleMenu(mapOf(Language.English to texts), Settings(Language.English, music = true)) {}
     private val sign = InspectableBlueprint("sign", setOf(CellCoordinate(2, 1)), "Hello\n\nGoodbye")
     private val game = sessionIn(sceneOf(inspectables = listOf(sign)), Player(CellPosition(1, 1), Direction.Right))
-    private val console = ConsoleSession(title, game, Random.Default)
+    private val console = ConsoleSession(title, game, PuzzleBox(Random.Default) { "Solve it." }, NoBookmark)
 
     @Test
     fun itOpensOnTheTitle() {
@@ -79,7 +79,7 @@ class ConsoleSessionTest {
     @Test
     fun steppingOnThePuzzleEventOpensThePuzzle() {
         val scene = Scene.from(blueprintOf(events = listOf(EventBlueprint(setOf(CellCoordinate(2, 1)), ConsoleSession.PUZZLE_EVENT))))
-        val walker = ConsoleSession(title, sessionIn(scene, Player(CellPosition(1, 1), Direction.Right)), Random(1))
+        val walker = ConsoleSession(title, sessionIn(scene, Player(CellPosition(1, 1), Direction.Right)), PuzzleBox(Random(1)) { "Solve it." }, NoBookmark)
         walker.press(Button.Action)
         walker.release(Button.Action)
 
@@ -87,6 +87,7 @@ class ConsoleSessionTest {
         repeat(3) { walker.advance(FULL_STEP) }
 
         assertIs<PuzzleShown>(walker.view())
+        assertEquals("Solve it.", (walker.view() as PuzzleShown).puzzle.dialog?.page)
     }
 
     @Test

@@ -11,4 +11,5 @@ data class PuzzleView(
     val cursor: FrameCell,
     val heldPiece: Int?,
     val isSolved: Boolean,
+    val dialog: DialogView?,
 )

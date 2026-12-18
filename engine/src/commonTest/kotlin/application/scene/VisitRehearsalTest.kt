@@ -16,7 +16,7 @@ class VisitRehearsalTest {
     private val stranger = NpcBlueprint("Stranger", CellCoordinate(1, 0), Facing.Down, "stranger.png", "Hi", NpcRoutine.StandingStill)
     private val door = ExitBlueprint("door", setOf(CellCoordinate(1, 5)), "here", "start")
     private val pinball = InspectableBlueprint("pinball", setOf(CellCoordinate(0, 0)), "A pinball")
-    private val visit = VisitBlueprint(setOf(CellCoordinate(1, 3)), "Stranger", "A poem", "puzzle", "Bye", "door", "pinball")
+    private val visit = VisitBlueprint(setOf(CellCoordinate(1, 3)), "Stranger", "A poem", "puzzle", "Bye", "door", "pinball", "Look under it")
 
     @Test
     fun aVisitorWhoCanWalkAroundThePlayerPlaysOut() {

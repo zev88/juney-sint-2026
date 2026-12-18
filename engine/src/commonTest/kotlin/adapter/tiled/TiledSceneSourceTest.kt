@@ -31,6 +31,7 @@ class TiledSceneSourceTest {
                 npcs = emptyList(),
                 events = emptyList(),
                 visits = emptyList(),
+                music = "outside",
             ).right(),
             source.load("test"),
         )
@@ -175,6 +176,20 @@ class TiledSceneSourceTest {
         assertIs<SceneProblem.Unreadable>(source.load("nowhere").leftOrNull())
     }
 
+    @Test
+    fun readsTheMusicOfTheMap() = runTest {
+        val source = sourceWith("files/scenes/test.tmj" to EMBEDDED_TILESET_MAP)
+
+        assertEquals("outside".right(), source.load("test").map { it.music })
+    }
+
+    @Test
+    fun reportsAMapWithoutMusic() = runTest {
+        val source = sourceWith("files/scenes/test.tmj" to SILENT_MAP)
+
+        assertEquals(SceneProblem.MissingProperty("test", "the map", "music").left(), source.load("test"))
+    }
+
     private fun sourceWith(vararg files: Pair<String, String>): TiledSceneSource {
         val contents = files.toMap()
         return TiledSceneSource(readFile = { path -> contents.getValue(path).encodeToByteArray() })
@@ -184,6 +199,7 @@ class TiledSceneSourceTest {
         const val EMBEDDED_TILESET_MAP = """
             {
               "width": 3, "height": 2, "tilewidth": 16, "tileheight": 16,
+              "properties": [{ "name": "music", "type": "string", "value": "outside" }],
               "tilesets": [{ "firstgid": 1, "image": "../tilesets/tiles.png", "columns": 8 }],
               "layers": [
                 { "name": "ground", "type": "tilelayer", "data": [1, 2, 0, 0, 0, 2147483651] },
@@ -200,6 +216,7 @@ class TiledSceneSourceTest {
         const val TWO_TILESETS_MAP = """
             {
               "width": 3, "height": 1, "tilewidth": 8, "tileheight": 8,
+              "properties": [{ "name": "music", "type": "string", "value": "inside" }],
               "tilesets": [
                 { "firstgid": 1, "image": "placeholder.png", "columns": 16 },
                 { "firstgid": 193, "image": "world.png", "columns": 16 }
@@ -211,7 +228,7 @@ class TiledSceneSourceTest {
         const val SMALL_TILES_MAP = """
             {
               "width": 4, "height": 2, "tilewidth": 8, "tileheight": 8,
-              "properties": [{ "name": "cellSize", "type": "int", "value": 16 }],
+              "properties": [{ "name": "cellSize", "type": "int", "value": 16 }, { "name": "music", "type": "string", "value": "inside" }],
               "tilesets": [{ "firstgid": 1, "image": "tiles.png", "columns": 16 }],
               "layers": [
                 { "name": "collision", "type": "tilelayer", "data": [0, 0, 0, 1, 0, 0, 0, 0] },
@@ -244,6 +261,7 @@ class TiledSceneSourceTest {
         const val DOORWAY_MAP = """
             {
               "width": 2, "height": 1, "tilewidth": 16, "tileheight": 16,
+              "properties": [{ "name": "music", "type": "string", "value": "inside" }],
               "tilesets": [{ "firstgid": 1, "image": "tiles.png", "columns": 8 }],
               "layers": [
                 { "name": "objects", "type": "objectgroup", "objects": [
@@ -262,6 +280,7 @@ class TiledSceneSourceTest {
         const val TRACING_REFERENCE_MAP = """
             {
               "width": 1, "height": 1, "tilewidth": 16, "tileheight": 16,
+              "properties": [{ "name": "music", "type": "string", "value": "inside" }],
               "tilesets": [{ "firstgid": 1, "image": "tiles.png", "columns": 8 }],
               "layers": [
                 { "name": "ground", "type": "tilelayer", "data": [1] },
@@ -273,6 +292,7 @@ class TiledSceneSourceTest {
         const val NPC_MAP = """
             {
               "width": 2, "height": 2, "tilewidth": 16, "tileheight": 16,
+              "properties": [{ "name": "music", "type": "string", "value": "inside" }],
               "tilesets": [{ "firstgid": 1, "image": "tiles.png", "columns": 8 }],
               "layers": [
                 { "name": "objects", "type": "objectgroup", "objects": [
@@ -293,6 +313,14 @@ class TiledSceneSourceTest {
                   { "name": "sign", "type": "inspect", "x": 0, "y": 0, "width": 16, "height": 16 }
                 ] }
               ]
+            }
+        """
+
+        const val SILENT_MAP = """
+            {
+              "width": 1, "height": 1, "tilewidth": 16, "tileheight": 16,
+              "tilesets": [{ "firstgid": 1, "image": "tiles.png", "columns": 8 }],
+              "layers": []
             }
         """
     }

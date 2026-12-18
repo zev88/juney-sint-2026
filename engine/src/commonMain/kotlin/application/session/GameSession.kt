@@ -11,12 +11,22 @@ import com.github.zev88.juneygift.engine.application.world.World
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.milliseconds
 
-class GameSession(private var scene: Scene, private val player: Player, private val world: World) : Game {
+class GameSession(
+    private var scene: Scene,
+    private val player: Player,
+    private val world: World,
+    private val backstage: Backstage,
+) : Game {
     private val controls = Controls()
     private var mode: Mode = Exploring()
     private var clock = Duration.ZERO
     private var story = Story { _, afterwards -> afterwards() }
     private val happened = mutableSetOf<String>()
+    private val finished = mutableSetOf<String>()
+
+    init {
+        backstage.enter(scene)
+    }
 
     override fun press(button: Button) {
         if (controls.press(button)) mode.press(button)
@@ -28,7 +38,19 @@ class GameSession(private var scene: Scene, private val player: Player, private 
         this.story = story
     }
 
+    override fun resume(progress: Progress) {
+        happened += progress.finished
+        finished += progress.finished
+        world.settle(progress.finished)
+        world.sceneNamed(progress.scene)?.let { saved ->
+            scene = saved
+            player.returnTo(progress)
+        }
+        backstage.enter(scene)
+    }
+
     override fun advance(elapsed: Duration) {
+        backstage.startMusic()
         clock += elapsed
         scene.advance(elapsed)
         mode.advance(elapsed)
@@ -54,6 +76,13 @@ class GameSession(private var scene: Scene, private val player: Player, private 
         if (happened.add(event)) happen()
     }
 
+    private fun finish(event: String) {
+        finished += event
+        remember()
+    }
+
+    private fun remember() = backstage.remember(player.progressIn(world.nameOf(scene), finished.toSet()))
+
     private interface Mode {
         val dialog: DialogView?
         val letter: LetterView?
@@ -76,7 +105,8 @@ class GameSession(private var scene: Scene, private val player: Player, private 
             player.advance(elapsed, controls.intendedDirection(), scene)
             val reachedCell = player.cell.takeIf { it != playerCell }
             playerCell = player.cell
-            reachedCell?.let(scene::eventAt)?.let { event -> happenOnce(event) { story.happen(event) {} } }
+            reachedCell?.let { remember() }
+            reachedCell?.let(scene::eventAt)?.let { event -> happenOnce(event) { story.happen(event) { finish(event) } } }
             reachedCell?.let(scene::visitAt)?.let { visit -> happenOnce(visit.event) { receive(visit) } }
             reachedCell?.let(scene::exitAt)?.let { travelTo(it.destination) }
         }
@@ -87,7 +117,7 @@ class GameSession(private var scene: Scene, private val player: Player, private 
 
         private fun talkAbout(found: Inspectable, listener: Npc?) {
             listener?.turnTowards(player.facing)
-            mode = Talking(found.openDialog()) {
+            mode = Talking(backstage.open(found)) {
                 listener?.turnBack()
                 explore()
             }
@@ -131,6 +161,7 @@ class GameSession(private var scene: Scene, private val player: Player, private 
 
         init {
             visitor.becomeAlerted()
+            backstage.hushMusic()
         }
 
         override fun advance(elapsed: Duration) {
@@ -150,10 +181,10 @@ class GameSession(private var scene: Scene, private val player: Player, private 
                 player.face(it)
                 visitor.turnTowards(it)
             }
-            mode = Talking(visitor.inspectable.openDialog()) {
-                mode = Reading(Letter(visit.letter)) {
+            mode = Talking(backstage.open(visitor.inspectable)) {
+                mode = Reading(backstage.letterOf(visit)) {
                     mode = Watching()
-                    story.happen(visit.event) { mode = Talking(visitor.say(visit.farewell), ::leave) }
+                    story.happen(visit.event) { mode = Talking(backstage.farewellOf(visitor, visit), ::leave) }
                 }
             }
         }
@@ -161,8 +192,9 @@ class GameSession(private var scene: Scene, private val player: Player, private 
         private fun leave() {
             val leftScene = scene
             visitor.follow(scene.routeOut(visitor, visit.leaveBy, player.cell)) {
-                leftScene.depart(visitor)
-                leftScene.mark(visit.reveals)
+                leftScene.end(visit)
+                finish(visit.event)
+                backstage.carryOnMusic()
             }
             explore()
         }
@@ -182,6 +214,8 @@ class GameSession(private var scene: Scene, private val player: Player, private 
         private fun enter(entrance: Entrance) {
             scene = entrance.scene
             player.appearAt(entrance.spawnPoint)
+            backstage.enter(scene)
+            remember()
         }
     }
 

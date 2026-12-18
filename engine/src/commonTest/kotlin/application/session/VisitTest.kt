@@ -5,6 +5,9 @@ import com.github.zev88.juneygift.engine.api.Facing
 import com.github.zev88.juneygift.engine.api.MarkView
 import com.github.zev88.juneygift.engine.application.FRAME
 import com.github.zev88.juneygift.engine.application.FULL_STEP
+import com.github.zev88.juneygift.engine.application.NotebookMemory
+import com.github.zev88.juneygift.engine.application.RecordingPlayer
+import com.github.zev88.juneygift.engine.application.backstageWith
 import com.github.zev88.juneygift.engine.application.blueprintOf
 import com.github.zev88.juneygift.engine.application.character.Player
 import com.github.zev88.juneygift.engine.application.scene.CellPosition
@@ -34,11 +37,14 @@ class VisitTest {
                     farewell = "Look under the pinball",
                     leaveBy = "door",
                     reveals = "pinball",
+                    hint = "Look under it!",
                 ),
             ),
         ),
     )
-    private val session = sessionIn(scene, Player(CellPosition(1, 2), Direction.Right))
+    private val memory = NotebookMemory()
+    private val music = RecordingPlayer()
+    private val session = sessionIn(scene, Player(CellPosition(1, 2), Direction.Right), backstageWith(memory, music))
     private val heard = mutableListOf<String>()
     private var afterwards: () -> Unit = {}
 
@@ -54,6 +60,26 @@ class VisitTest {
         stepRight()
 
         assertTrue(session.view().npcs.single().isAlerted)
+    }
+
+    @Test
+    fun theMusicStopsWhenTheVisitorNoticesJuney() {
+        wait(FRAME)
+        assertEquals("inside", music.playing)
+
+        stepRight()
+
+        assertNull(music.playing)
+    }
+
+    @Test
+    fun theMusicComesBackOnceTheVisitorIsGone() {
+        hearTheFarewell()
+        assertNull(music.playing)
+
+        wait(3.seconds)
+
+        assertEquals("inside", music.playing)
     }
 
     @Test
@@ -123,6 +149,36 @@ class VisitTest {
     }
 
     @Test
+    fun theVisitIsRememberedAsFinishedOnceTheVisitorIsGone() {
+        hearTheFarewell()
+        assertEquals(emptySet(), memory.progress?.finished.orEmpty())
+
+        wait(3.seconds)
+
+        assertEquals(setOf("puzzle"), memory.progress?.finished)
+    }
+
+    @Test
+    fun onceTheVisitorIsGoneTheGiftTellsWhereItIs() {
+        hearTheFarewell()
+        wait(3.seconds)
+        step(Button.Up)
+        step(Button.Up)
+        wait(1.seconds)
+        tap(Button.Left)
+        wait(FRAME * 2)
+        assertEquals(Triple(2f, 0f, Facing.Left), session.view().player.let { Triple(it.column, it.row, it.facing) })
+        tap(Button.Action)
+        wait(2.seconds)
+        assertEquals("A pinball", session.view().dialog?.page)
+
+        tap(Button.Action)
+        wait(2.seconds)
+
+        assertEquals("Look under it!", session.view().dialog?.page)
+    }
+
+    @Test
     fun juneyCannotWalkAwayDuringTheVisit() {
         stepRight()
         session.press(Button.Left)
@@ -157,9 +213,13 @@ class VisitTest {
     }
 
     private fun stepRight() {
-        session.press(Button.Right)
+        step(Button.Right)
+    }
+
+    private fun step(direction: Button) {
+        session.press(direction)
         wait(FULL_STEP - FRAME * 2)
-        session.release(Button.Right)
+        session.release(direction)
         wait(FRAME * 4)
     }
 

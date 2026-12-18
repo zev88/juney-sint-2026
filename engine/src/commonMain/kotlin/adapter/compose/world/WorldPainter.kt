@@ -11,7 +11,12 @@ import com.github.zev88.juneygift.engine.api.NpcView
 import com.github.zev88.juneygift.engine.api.SceneView
 import kotlin.time.Duration
 
-class WorldPainter(private val images: ImageLibrary, private val playerSprite: CharacterSprite) {
+class WorldPainter(
+    private val images: ImageLibrary,
+    private val playerSprite: CharacterSprite,
+    private val alert: Bubble,
+    private val giftMark: Bubble,
+) {
     private val npcSprites = mutableMapOf<String, CharacterSprite>()
 
     fun paint(canvas: DrawScope, view: GameView, camera: Camera) {
@@ -19,11 +24,18 @@ class WorldPainter(private val images: ImageLibrary, private val playerSprite: C
         val player = Figure(playerSprite, view.player.column, view.player.row, view.player.facing, view.player.walkFrame)
         val npcs = view.npcs.map { npc -> Figure(npcSprite(npc.spritePath), npc.column, npc.row, npc.facing, npc.walkFrame) }
         (npcs + player).sortedBy(Figure::row).forEach { it.paint(canvas, camera) }
-        view.npcs.filter(NpcView::isAlerted).forEach { npc ->
-            AlertMark.draw(canvas, camera.cellOnScreen(npc.column, npc.row), playerSprite.frame.width, camera.sizeOnScreen(IntSize(1, 1)).width)
+        images[alert.imagePath]?.let { image ->
+            view.npcs.filter(NpcView::isAlerted).forEach { npc ->
+                val figure = camera.cellOnScreen(npc.column, npc.row)
+                alert.drawAbove(canvas, image, IntOffset(figure.x + camera.sizeOnScreen(playerSprite.frame).width / 2, figure.y), camera)
+            }
         }
-        view.marks.forEach { mark ->
-            GuideArrow.draw(canvas, camera.cellOnScreen(mark.column, mark.row), camera.sizeOnScreen(IntSize(1, 1)).width, view.clock)
+        images[giftMark.imagePath]?.let { image ->
+            val lift = Bobbing.lift(view.clock, camera.sizeOnScreen(IntSize(1, 1)).width)
+            view.marks.forEach { mark ->
+                val pointedAt = camera.cellOnScreen(mark.column, mark.row)
+                giftMark.drawAbove(canvas, image, IntOffset(pointedAt.x, pointedAt.y - lift), camera)
+            }
         }
     }
 

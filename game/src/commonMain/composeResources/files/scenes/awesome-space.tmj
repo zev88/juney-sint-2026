@@ -147,7 +147,7 @@
             1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 0, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1,
             1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 0, 1, 1, 0, 0, 0, 0, 0, 0, 0, 1, 1, 0, 1, 1, 0, 1, 1, 1, 1,
             1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 1, 1, 1, 1, 0, 0, 0, 0, 0, 1, 0, 1, 1, 0, 1, 1, 0, 1, 1, 1, 1,
-            1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 1, 1, 1, 1, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 0, 1, 1, 1, 1,
+            1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 1, 1, 1, 1, 0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 1, 1, 1, 1,
             1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 1, 1, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 1, 1, 1, 1,
             1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 0, 0, 0, 1, 1, 1, 0, 1, 1, 0, 0, 0, 0, 1, 1, 1, 1,
             1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 0, 0, 1, 1, 0, 0, 0, 0, 1, 0, 0, 1, 1, 1, 1,
@@ -210,7 +210,7 @@
                         {
                          "name":"text",
                          "type":"string",
-                         "value":"I baked cookies for everyone!\n\npepe already ate three..."
+                         "value":"awesome-space.elise"
                         }],
                  "rotation":0,
                  "type":"npc",
@@ -228,7 +228,7 @@
                         {
                          "name":"text",
                          "type":"string",
-                         "value":"Sab: Shh... I am cross-stitching the Space logo.\n\nThe fire gives the perfect light!"
+                         "value":"awesome-space.sab"
                         }],
                  "rotation":0,
                  "type":"inspect",
@@ -246,7 +246,7 @@
                         {
                          "name":"text",
                          "type":"string",
-                         "value":"Another pinball machine.\n\nNobody knows who holds the high score."
+                         "value":"awesome-space.pinball"
                         }],
                  "rotation":0,
                  "type":"inspect",
@@ -264,7 +264,7 @@
                         {
                          "name":"text",
                          "type":"string",
-                         "value":"A pinball machine full of very muscular people.\n\nEven the flippers look strong."
+                         "value":"awesome-space.muscle-pinball"
                         }],
                  "rotation":0,
                  "type":"inspect",
@@ -282,7 +282,7 @@
                         {
                          "name":"text",
                          "type":"string",
-                         "value":"The lab for repairing electronics.\n\nMembers only!"
+                         "value":"awesome-space.electronics-lab"
                         }],
                  "rotation":0,
                  "type":"inspect",
@@ -300,7 +300,7 @@
                         {
                          "name":"text",
                          "type":"string",
-                         "value":"Shelves full of figures and old radio gear.\n\nThis place used to be an amateur radio club!"
+                         "value":"awesome-space.radio-shelves"
                         }],
                  "rotation":0,
                  "type":"inspect",
@@ -318,7 +318,7 @@
                         {
                          "name":"text",
                          "type":"string",
-                         "value":"A game console hooked up to a big screen.\n\nJuney loves watching everyone play here on Friday nights."
+                         "value":"awesome-space.big-screen"
                         }],
                  "rotation":0,
                  "type":"inspect",
@@ -336,7 +336,7 @@
                         {
                          "name":"text",
                          "type":"string",
-                         "value":"The fridge is full of sodas and beers.\n\nProost!"
+                         "value":"awesome-space.fridge"
                         }],
                  "rotation":0,
                  "type":"inspect",
@@ -354,7 +354,7 @@
                         {
                          "name":"text",
                          "type":"string",
-                         "value":"A 3D printer. Still warm from printing that colorful figure!"
+                         "value":"awesome-space.3d-printer"
                         }],
                  "rotation":0,
                  "type":"inspect",
@@ -372,7 +372,7 @@
                         {
                          "name":"text",
                          "type":"string",
-                         "value":"A row of classic computers.\n\nThey still boot... most of the time."
+                         "value":"awesome-space.classic-computers"
                         }],
                  "rotation":0,
                  "type":"inspect",
@@ -390,7 +390,7 @@
                         {
                          "name":"text",
                          "type":"string",
-                         "value":"Lilium: Shh! I am almost through the Water Temple in Ocarina of Time..."
+                         "value":"awesome-space.lilium"
                         }],
                  "rotation":0,
                  "type":"inspect",
@@ -408,7 +408,7 @@
                         {
                          "name":"text",
                          "type":"string",
-                         "value":"pepe: Oh hey Juney! Got any snacks?\n\nAnything but licorice, please!"
+                         "value":"awesome-space.pepe"
                         }],
                  "rotation":0,
                  "type":"inspect",
@@ -426,7 +426,7 @@
                         {
                          "name":"text",
                          "type":"string",
-                         "value":"LidMid: I cleaned out every tiny hole in that print by hand.\n\nIt turned out perfect!"
+                         "value":"awesome-space.lidmid"
                         }],
                  "rotation":0,
                  "type":"inspect",
@@ -444,7 +444,7 @@
                         {
                          "name":"text",
                          "type":"string",
-                         "value":"A 3D printed figure with incredible details and colors!"
+                         "value":"awesome-space.3d-figure"
                         }],
                  "rotation":0,
                  "type":"inspect",
@@ -462,7 +462,7 @@
                         {
                          "name":"text",
                          "type":"string",
-                         "value":"Zevaxx: Proost, Juney!\n\nThe beer is cold and the Space is warm. Happy Sinterklaas!"
+                         "value":"awesome-space.zevaxx"
                         }],
                  "rotation":0,
                  "type":"inspect",
@@ -491,7 +491,7 @@
                         {
                          "name":"text",
                          "type":"string",
-                         "value":"Oh, hi Juney! I drew this whole place, pixel by pixel.\n\nDo you like it?"
+                         "value":"awesome-space.thomas"
                         }],
                  "rotation":0,
                  "type":"npc",
@@ -525,7 +525,7 @@
                         {
                          "name":"text",
                          "type":"string",
-                         "value":"Shuffle practice for my stream tonight!\n\nLeft, right, spin... wanna join?"
+                         "value":"awesome-space.kristamariau"
                         }],
                  "rotation":0,
                  "type":"npc",
@@ -554,7 +554,7 @@
                         {
                          "name":"text",
                          "type":"string",
-                         "value":"See all the lights in the Space? I installed every single one!\n\nWait until you see them blink at night."
+                         "value":"awesome-space.emielb"
                         }],
                  "rotation":0,
                  "type":"npc",
@@ -583,7 +583,7 @@
                         {
                          "name":"text",
                          "type":"string",
-                         "value":"We're trying the new Spider-Man Magic set!\n\nMy web-slingers can't lose... I think."
+                         "value":"awesome-space.badger"
                         }],
                  "rotation":0,
                  "type":"npc",
@@ -612,7 +612,7 @@
                         {
                          "name":"text",
                          "type":"string",
-                         "value":"One more Magic game, then spicy pizza!\n\nLoser buys the mead."
+                         "value":"awesome-space.dodgejjn"
                         }],
                  "rotation":0,
                  "type":"npc",
@@ -641,7 +641,7 @@
                         {
                          "name":"text",
                          "type":"string",
-                         "value":"Have you seen our new 3D print in the office upstairs? So many colors!"
+                         "value":"awesome-space.frankkienl"
                         }],
                  "rotation":0,
                  "type":"npc",
@@ -664,7 +664,7 @@
                         {
                          "name":"farewell",
                          "type":"string",
-                         "value":"Bravo, Juney! Your real gift is hidden under the muscle pinball. Go and look!"
+                         "value":"awesome-space.stranger.farewell"
                         },
                         {
                          "name":"leaveBy",
@@ -677,9 +677,14 @@
                          "value":"muscle pinball"
                         },
                         {
+                         "name":"hint",
+                         "type":"string",
+                         "value":"awesome-space.stranger.hint"
+                        },
+                        {
                          "name":"letter",
                          "type":"string",
-                         "value":"Beste Juney, hoi!\nDe Space is mooi!\n\nElke vrijdag hier\nmet veel plezier\n\nPodcast in je oor\nzo wandel je door\n\nWitte chocolade,\nPiet at de lade!\n\nMaar nu een vraag:\npuzzel je graag?\n\nPuzzel het logo,\nlukt het? Bravo!\n\nEn dan, ho ho ho,\nzie je 't cadeau!\n\nLiefs,\nSint & Piet"
+                         "value":"awesome-space.stranger.letter"
                         },
                         {
                          "name":"visitor",
@@ -713,7 +718,7 @@
                         {
                          "name":"text",
                          "type":"string",
-                         "value":"Psst... Juney!\n\nA letter for you, from a very old friend with a long white beard."
+                         "value":"awesome-space.stranger"
                         }],
                  "rotation":0,
                  "type":"npc",
@@ -946,7 +951,8 @@
          "name":"cellSize",
          "type":"int",
          "value":8
-        }],
+        },
+{"name":"music", "type":"string", "value":"inside.mp3"}],
  "renderorder":"right-down",
  "tiledversion":"1.12.2",
  "tileheight":8,

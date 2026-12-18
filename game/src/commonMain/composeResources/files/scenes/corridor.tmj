@@ -1078,7 +1078,7 @@
             {
               "name": "text",
               "type": "string",
-              "value": "A sign: Awesome Space, downstairs."
+              "value": "corridor.awesome-space-sign"
             }
           ]
         },
@@ -1096,7 +1096,7 @@
             {
               "name": "text",
               "type": "string",
-              "value": "A movie poster. It must belong to the people upstairs."
+              "value": "corridor.movie-poster"
             }
           ]
         },
@@ -1114,7 +1114,7 @@
             {
               "name": "text",
               "type": "string",
-              "value": "The stairs up are closed off.\n\nOther people have offices up there. Something to do with movies... a cinema?"
+              "value": "corridor.stairs-up"
             }
           ]
         },
@@ -1132,7 +1132,7 @@
             {
               "name": "text",
               "type": "string",
-              "value": "The WC. No gift in here... hopefully."
+              "value": "corridor.wc"
             }
           ]
         },
@@ -1150,7 +1150,7 @@
             {
               "name": "text",
               "type": "string",
-              "value": "A plant. Someone takes good care of it."
+              "value": "corridor.plant"
             }
           ]
         },
@@ -1179,7 +1179,7 @@
             {
               "name": "text",
               "type": "string",
-              "value": "Just taking out the trash.\n\nI hope the rats at the bin outside don't attack me..."
+              "value": "corridor.diggie"
             }
           ]
         }
@@ -1199,7 +1199,8 @@
       "name": "cellSize",
       "type": "int",
       "value": 8
-    }
+    },
+{"name":"music", "type":"string", "value":"inside.mp3"}
   ],
   "renderorder": "right-down",
   "tiledversion": "1.11.2",

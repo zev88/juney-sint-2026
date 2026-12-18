@@ -2,6 +2,7 @@ package com.github.zev88.juneygift.engine.application.scene
 
 import com.github.zev88.juneygift.engine.api.SceneView
 import com.github.zev88.juneygift.engine.application.character.Npc
+import com.github.zev88.juneygift.engine.application.sound.Jukebox
 import com.github.zev88.juneygift.engine.application.world.Survey
 import com.github.zev88.juneygift.engine.spi.SceneBlueprint
 import kotlin.time.Duration
@@ -11,9 +12,8 @@ class Scene(
     private val cast: Cast,
     private val landmarks: Landmarks,
     private val view: SceneView,
+    private val music: String,
 ) {
-    private val marked = mutableListOf<Inspectable>()
-
     val cellSize get() = floor.cellSize
 
     fun isWalkable(position: CellPosition) = floor.canStand(position, cast.occupiedCells())
@@ -30,13 +30,16 @@ class Scene(
 
     fun advance(elapsed: Duration) = cast.advance(elapsed)
 
-    fun depart(npc: Npc) = cast.depart(npc)
+    fun markViews() = cast.markViews()
 
-    fun mark(name: String) {
-        cast.objectNamed(name)?.let(marked::add)
-    }
+    fun playMusicOn(jukebox: Jukebox) = jukebox.cue(music)
 
-    fun markViews() = marked.map(Inspectable::mark)
+    fun end(visit: Visit) = visit.endIn(cast)
+
+    fun settle(finished: Set<String>) = landmarks.visitsAmong(finished).forEach(::end)
+
+    fun lineKeys(): Set<String> =
+        (cast.inspectables.map { it.line.key } + landmarks.visits.flatMap(Visit::lineKeys)).toSet()
 
     fun exitAt(position: CellPosition): Exit? = landmarks.exitOn(floor.feetAt(position))
 

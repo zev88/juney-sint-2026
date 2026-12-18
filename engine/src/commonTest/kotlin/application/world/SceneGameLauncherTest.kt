@@ -6,6 +6,7 @@ import com.github.zev88.juneygift.engine.api.Facing
 import com.github.zev88.juneygift.engine.api.PlayerView
 import com.github.zev88.juneygift.engine.api.SceneProblem
 import com.github.zev88.juneygift.engine.application.blueprintOf
+import com.github.zev88.juneygift.engine.application.backstageWith
 import com.github.zev88.juneygift.engine.application.sourceOf
 import com.github.zev88.juneygift.engine.spi.CellCoordinate
 import com.github.zev88.juneygift.engine.spi.ExitBlueprint
@@ -23,7 +24,7 @@ class SceneGameLauncherTest {
     fun startsThePlayerAtTheSpawnPointFacingTheGivenDirection() = runTest {
         val launcher = SceneGameLauncher(sourceOf("street" to street.right()), "street", "start", Facing.Left)
 
-        val player = launcher.launch().map { it.view().player }
+        val player = launcher.launch(backstageWith()).map { it.view().player }
 
         assertEquals(PlayerView(2f, 3f, Facing.Left, 0).right(), player)
     }
@@ -33,7 +34,7 @@ class SceneGameLauncherTest {
         val facingUp = blueprintOf(spawnPoints = mapOf("start" to SpawnPointBlueprint(CellCoordinate(2, 3), Facing.Up)))
         val launcher = SceneGameLauncher(sourceOf("street" to facingUp.right()), "street", "start", Facing.Left)
 
-        val facing = launcher.launch().map { it.view().player.facing }
+        val facing = launcher.launch(backstageWith()).map { it.view().player.facing }
 
         assertEquals(Facing.Up.right(), facing)
     }
@@ -42,7 +43,7 @@ class SceneGameLauncherTest {
     fun reportsAMissingSpawnPoint() = runTest {
         val launcher = SceneGameLauncher(sourceOf("street" to street.right()), "street", "door", Facing.Left)
 
-        assertEquals(SceneProblem.MissingSpawnPoint("street", "door").left(), launcher.launch())
+        assertEquals(SceneProblem.MissingSpawnPoint("street", "door").left(), launcher.launch(backstageWith()))
     }
 
     @Test
@@ -50,7 +51,7 @@ class SceneGameLauncherTest {
         val problem = SceneProblem.ExternalTileset("street")
         val launcher = SceneGameLauncher(sourceOf("street" to problem.left()), "street", "start", Facing.Left)
 
-        assertEquals(problem.left(), launcher.launch())
+        assertEquals(problem.left(), launcher.launch(backstageWith()))
     }
 
     @Test
@@ -59,7 +60,7 @@ class SceneGameLauncherTest {
         val source = sourceOf("street" to street.copy(exits = listOf(toCorridor)).right(), "corridor" to problem.left())
         val launcher = SceneGameLauncher(source, "street", "start", Facing.Left)
 
-        assertEquals(problem.left(), launcher.launch())
+        assertEquals(problem.left(), launcher.launch(backstageWith()))
     }
 
     @Test
@@ -70,6 +71,6 @@ class SceneGameLauncherTest {
         )
         val launcher = SceneGameLauncher(source, "street", "start", Facing.Left)
 
-        assertEquals(SceneProblem.MissingSpawnPoint("corridor", "window").left(), launcher.launch())
+        assertEquals(SceneProblem.MissingSpawnPoint("corridor", "window").left(), launcher.launch(backstageWith()))
     }
 }

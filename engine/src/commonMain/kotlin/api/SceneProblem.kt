@@ -26,4 +26,8 @@ sealed interface SceneProblem {
     data class MissingSpawnPoint(val sceneName: String, val spawnPoint: String) : SceneProblem {
         override val description get() = "Scene '$sceneName' has no spawn point named '$spawnPoint'."
     }
+
+    data class UnreadableTexts(val path: String, val reason: String) : SceneProblem {
+        override val description get() = "The texts in '$path' could not be read: $reason"
+    }
 }

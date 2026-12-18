@@ -13,7 +13,7 @@ object PadDirection {
     )
 
     fun towards(fromCenter: Offset): Button =
-        ARROWS.maxBy { (_, arrow) -> arrow.x * fromCenter.x + arrow.y * fromCenter.y }.key
+        ARROWS.maxBy { [_, arrow] -> arrow.x * fromCenter.x + arrow.y * fromCenter.y }.key
 }
 
 class PadGrip(private val controls: Controllable, private var held: Button) {

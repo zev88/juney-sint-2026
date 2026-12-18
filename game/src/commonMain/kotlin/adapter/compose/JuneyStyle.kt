@@ -9,6 +9,7 @@ import com.github.zev88.juneygift.engine.adapter.compose.text.BitmapFont
 import com.github.zev88.juneygift.engine.adapter.compose.text.BitmapFont.Companion.UNUSED_CELL
 import com.github.zev88.juneygift.engine.adapter.compose.text.PixelFrame
 import com.github.zev88.juneygift.engine.adapter.compose.title.TitleStyle
+import com.github.zev88.juneygift.engine.adapter.compose.world.Bubble
 import com.github.zev88.juneygift.engine.adapter.compose.world.CharacterSprite
 import com.github.zev88.juneygift.engine.adapter.compose.world.ColorKey
 import com.github.zev88.juneygift.engine.api.Facing
@@ -60,6 +61,8 @@ object JuneyStyle {
 
     val style = GameStyle(
         playerSprite = sprite,
+        alert = Bubble("files/sprites/alert.png", sprite.colorKey),
+        giftMark = Bubble("files/sprites/gift-mark.png", ColorKey(Color(0xFF22B14C))),
         dialogFont = font,
         dialogFrame = frame,
         title = TitleStyle(

@@ -5,8 +5,10 @@ import com.github.zev88.juneygift.engine.application.scene.Body
 import com.github.zev88.juneygift.engine.application.scene.CellPosition
 import com.github.zev88.juneygift.engine.application.scene.Direction
 import com.github.zev88.juneygift.engine.application.scene.Inspectable
+import com.github.zev88.juneygift.engine.application.scene.Speech
 import com.github.zev88.juneygift.engine.application.text.Dialog
 import com.github.zev88.juneygift.engine.application.text.DialogFormat
+import com.github.zev88.juneygift.engine.application.text.Phrases
 import kotlin.time.Duration
 
 class Npc(
@@ -27,7 +29,7 @@ class Npc(
 
     fun advance(elapsed: Duration) = behaviour.advance(elapsed)
 
-    fun say(text: String) = Dialog("$name: $text", DialogFormat.GAME_BOY)
+    fun say(key: String, phrases: Phrases) = Dialog(Speech(name, key).readWith(phrases), DialogFormat.GAME_BOY)
 
     fun turnTowards(speaker: Direction) {
         behaviour = Idle(StandingStill(speaker.opposite()))
@@ -54,7 +56,7 @@ class Npc(
         isAlerted = behaviour.isAlerted,
     )
 
-    private fun inspectableAt(cell: CellPosition) = Inspectable(name, body.feetAt(cell), "$name: $speech")
+    private fun inspectableAt(cell: CellPosition) = Inspectable(name, body.feetAt(cell), Speech(name, speech))
 
     private interface Behaviour {
         val facing: Direction

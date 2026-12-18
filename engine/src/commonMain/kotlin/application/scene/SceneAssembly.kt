@@ -14,7 +14,7 @@ object SceneAssembly {
 
     fun assemble(blueprint: SceneBlueprint): Scene {
         val body = Body(blueprint.cellSize)
-        return Scene(floorOf(blueprint, body), castOf(blueprint, body), landmarksOf(blueprint), viewOf(blueprint))
+        return Scene(floorOf(blueprint, body), castOf(blueprint, body), landmarksOf(blueprint), viewOf(blueprint), blueprint.music)
     }
 
     private fun floorOf(blueprint: SceneBlueprint, body: Body) = Floor(
@@ -26,7 +26,7 @@ object SceneAssembly {
 
     private fun castOf(blueprint: SceneBlueprint, body: Body) = Cast(
         npcs = blueprint.npcs.map { it.toNpc(body) },
-        objects = blueprint.inspectables.map { Inspectable(it.name, it.cells.toPositions(), it.text) },
+        objects = blueprint.inspectables.map { Inspectable(it.name, it.cells.toPositions(), Remark(it.text)) },
     )
 
     private fun landmarksOf(blueprint: SceneBlueprint) = Landmarks(
@@ -35,7 +35,7 @@ object SceneAssembly {
         },
         exits = blueprint.exits.map { Exit(it.name, it.cells.toPositions(), Destination(it.sceneName, it.spawnPoint)) },
         events = blueprint.events.map { StoryEvent(it.cells.toPositions(), it.event) },
-        visits = blueprint.visits.map { Visit(it.cells.toPositions(), it.visitor, it.letter, it.event, it.farewell, it.leaveBy, it.reveals) },
+        visits = blueprint.visits.map { Visit(it.cells.toPositions(), it.visitor, it.letter, it.event, it.farewell, it.leaveBy, it.reveals, it.hint) },
     )
 
     private fun viewOf(blueprint: SceneBlueprint) = SceneView(

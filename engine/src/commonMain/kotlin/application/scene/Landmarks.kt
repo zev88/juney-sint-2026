@@ -13,4 +13,6 @@ class Landmarks(
     fun eventOn(feet: Set<CellPosition>): String? = events.firstOrNull { feet.any(it::covers) }?.name
 
     fun visitOn(feet: Set<CellPosition>): Visit? = visits.firstOrNull { feet.any(it::covers) }
+
+    fun visitsAmong(finished: Set<String>) = visits.filter { it.event in finished }
 }

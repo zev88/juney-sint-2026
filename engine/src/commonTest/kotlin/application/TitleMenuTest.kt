@@ -7,9 +7,10 @@ import kotlin.test.assertFalse
 import kotlin.test.assertNull
 
 class TitleMenuTest {
-    private val english = TitleTexts("Juney's", "Sinterklaas", "2026", "Start", "Continue", Switch("Music: on", "Music: off"), "Instructions", "Language: English", "A gift game.")
-    private val dutch = TitleTexts("Juney's", "Sinterklaas", "2026", "Start", "Verder", Switch("Muziek: aan", "Muziek: uit"), "Instructies", "Taal: Nederlands", "Een cadeauspel.")
-    private val menu = TitleMenu(mapOf(Language.English to english, Language.Dutch to dutch), Settings(Language.English, music = true))
+    private val english = TitleTexts("Juney's", "Sinterklaas", "2026", "Start", "Start over", "Continue", Switch("Music: on", "Music: off"), "Instructions", "Language: English", "A gift game.")
+    private val dutch = TitleTexts("Juney's", "Sinterklaas", "2026", "Start", "Opnieuw starten", "Verder", Switch("Muziek: aan", "Muziek: uit"), "Instructies", "Taal: Nederlands", "Een cadeauspel.")
+    private val changes = mutableListOf<Settings>()
+    private val menu = TitleMenu(mapOf(Language.English to english, Language.Dutch to dutch), Settings(Language.English, music = true), changes::add)
     private var starts = 0
     private var resumes = 0
 
@@ -36,6 +37,38 @@ class TitleMenuTest {
         tap(Button.Up)
 
         assertEquals(3, menu.view().selected)
+    }
+
+    @Test
+    fun everyChangedSettingIsPassedOn() {
+        tap(Button.Down)
+        tap(Button.Action)
+        tap(Button.Down)
+        tap(Button.Down)
+        tap(Button.Right)
+
+        assertEquals(listOf(Settings(Language.English, music = false), Settings(Language.Dutch, music = false)), changes)
+    }
+
+    @Test
+    fun aSavedGameOffersToContinueBeforeStartingOver() {
+        var continues = 0
+        menu.showSavedTitle(onContinue = { continues++ }, onStart = { starts++ })
+
+        assertEquals(listOf("Continue", "Start over", "Music: on", "Instructions", "Language: English"), menu.view().options)
+        tap(Button.Action)
+        assertEquals(1 to 0, continues to starts)
+    }
+
+    @Test
+    fun startingOverIsOneStepDownWhenThereIsASavedGame() {
+        var continues = 0
+        menu.showSavedTitle(onContinue = { continues++ }, onStart = { starts++ })
+
+        tap(Button.Down)
+        tap(Button.Action)
+
+        assertEquals(0 to 1, continues to starts)
     }
 
     @Test

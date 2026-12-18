@@ -32,4 +32,12 @@ sealed interface WorldProblem {
             "The visit of '$visitor' in scene '$sceneName' can't play out: its exit or revealed object is missing, or from " +
                 "some spot of its area the visitor can't walk up to the player and out through its exit without walking through the player."
     }
+
+    data class MissingLine(val language: Language, val key: String) : WorldProblem {
+        override val description get() = "The ${language.name} texts have no line '$key', which a map uses."
+    }
+
+    data class UnusedLine(val language: Language, val key: String) : WorldProblem {
+        override val description get() = "The ${language.name} texts have a line '$key' that no map uses."
+    }
 }

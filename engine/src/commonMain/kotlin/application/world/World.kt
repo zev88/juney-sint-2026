@@ -16,6 +16,14 @@ class World private constructor(private val scenes: Map<String, Scene>) {
 
     fun scene(name: String): Scene = scenes.getValue(name)
 
+    fun sceneNamed(name: String): Scene? = scenes[name]
+
+    fun nameOf(scene: Scene): String = scenes.entries.first { it.value === scene }.key
+
+    fun settle(finished: Set<String>) = scenes.values.forEach { it.settle(finished) }
+
+    fun lineKeys(): Set<String> = scenes.values.flatMap(Scene::lineKeys).toSet()
+
     fun entranceTo(destination: Destination): Entrance = findEntrance(destination).getOrElse { error(it.description) }
 
     fun ensureEntranceTo(destination: Destination): Either<SceneProblem, Unit> = findEntrance(destination).map { }

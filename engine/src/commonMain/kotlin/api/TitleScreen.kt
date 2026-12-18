@@ -6,10 +6,11 @@ interface TitleScreen : Controllable {
     fun advance(elapsed: Duration)
     fun view(): TitleView
     fun showTitle(onStart: () -> Unit)
+    fun showSavedTitle(onContinue: () -> Unit, onStart: () -> Unit)
     fun showPause(onResume: () -> Unit)
 }
 
-enum class Language { English, Dutch }
+enum class Language(val code: String) { English("en"), Dutch("nl") }
 
 data class Settings(val language: Language, val music: Boolean)
 
@@ -18,6 +19,7 @@ data class TitleTexts(
     val subtitle: String,
     val year: String,
     val start: String,
+    val startOver: String,
     val resume: String,
     val music: Switch,
     val instructions: String,

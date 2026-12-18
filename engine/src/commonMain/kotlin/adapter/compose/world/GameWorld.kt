@@ -19,7 +19,7 @@ import com.github.zev88.juneygift.engine.api.GameView
 
 @Composable
 internal fun GameWorld(view: GameView, images: ImageLibrary, style: GameStyle, modifier: Modifier) {
-    val painter = remember(images, style) { WorldPainter(images, style.playerSprite) }
+    val painter = remember(images, style) { WorldPainter(images, style.playerSprite, style.alert, style.giftMark) }
 
     LaunchedEffect(view.scene.tilesets) { view.scene.tilesets.forEach { images.load(it.imagePath) } }
     LaunchedEffect(view.scene.npcSprites) {
@@ -27,6 +27,8 @@ internal fun GameWorld(view: GameView, images: ImageLibrary, style: GameStyle, m
     }
     LaunchedEffect(style) {
         images.load(style.playerSprite.imagePath, style.playerSprite.colorKey)
+        images.load(style.alert.imagePath, style.alert.colorKey)
+        images.load(style.giftMark.imagePath, style.giftMark.colorKey)
         images.loadIfPresent(style.dialogFont.imagePath)
     }
 

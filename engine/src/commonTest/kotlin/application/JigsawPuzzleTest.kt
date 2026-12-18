@@ -2,12 +2,41 @@ package com.github.zev88.juneygift.engine.application
 
 import com.github.zev88.juneygift.engine.api.Button
 import com.github.zev88.juneygift.engine.api.FrameCell
+import com.github.zev88.juneygift.engine.application.text.Dialog
+import com.github.zev88.juneygift.engine.application.text.DialogFormat
 import kotlin.random.Random
 import kotlin.test.*
 
 class JigsawPuzzleTest {
     private var done = 0
-    private val puzzle = JigsawPuzzle(Random(7)) { done++ }
+    private val unread = JigsawPuzzle(Random(7), Dialog("Move the pieces.", DialogFormat.GAME_BOY)) {}
+    private val puzzle = JigsawPuzzle(Random(7), Dialog("Move the pieces.", DialogFormat.GAME_BOY)) { done++ }
+
+    init {
+        tap(Button.Action)
+        tap(Button.Action)
+    }
+
+    @Test
+    fun theInstructionsComeFirst() {
+        assertEquals("Move the pieces.", unread.view().dialog?.page)
+    }
+
+    @Test
+    fun theCursorWaitsUntilTheInstructionsAreRead() {
+        unread.press(Button.Right)
+        unread.release(Button.Right)
+
+        assertEquals(FrameCell(0, 0), unread.view().cursor)
+    }
+
+    @Test
+    fun readingTheInstructionsStartsThePuzzle() {
+        tap(Button.Right)
+
+        assertNull(puzzle.view().dialog)
+        assertEquals(FrameCell(1, 0), puzzle.view().cursor)
+    }
 
     @Test
     fun theNinePiecesStartScatteredAroundTheBoard() {

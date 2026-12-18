@@ -7041,7 +7041,7 @@
             {
               "name": "text",
               "type": "string",
-              "value": "Cars drive fast here.\n\nBetter stay on the sidewalk!"
+              "value": "street.road"
             }
           ]
         },
@@ -7059,7 +7059,7 @@
             {
               "name": "text",
               "type": "string",
-              "value": "Piet0r's white electric car.\n\nSo quiet, you never hear it coming!"
+              "value": "street.piet0r-s-car"
             }
           ]
         },
@@ -7077,7 +7077,7 @@
             {
               "name": "text",
               "type": "string",
-              "value": "Someone's blue car. It's locked."
+              "value": "street.blue-car"
             }
           ]
         },
@@ -7095,7 +7095,7 @@
             {
               "name": "text",
               "type": "string",
-              "value": "The Leylines building.\n\nThe entrance is down the passage..."
+              "value": "street.leylines-corner"
             }
           ]
         },
@@ -7113,7 +7113,7 @@
             {
               "name": "text",
               "type": "string",
-              "value": "Big glass windows. Awesome Space must be close..."
+              "value": "street.leylines-facade"
             }
           ]
         },
@@ -7131,7 +7131,7 @@
             {
               "name": "text",
               "type": "string",
-              "value": "Bikes from the Awesome Space crew."
+              "value": "street.bikes"
             }
           ]
         },
@@ -7149,7 +7149,7 @@
             {
               "name": "text",
               "type": "string",
-              "value": "A parking lot behind a fence."
+              "value": "street.parking-fence"
             }
           ]
         },
@@ -7167,7 +7167,7 @@
             {
               "name": "text",
               "type": "string",
-              "value": "A parking lot behind a fence."
+              "value": "street.parking-corner"
             }
           ]
         },
@@ -7238,7 +7238,7 @@
             {
               "name": "text",
               "type": "string",
-              "value": "I just came to drop off Grelebees."
+              "value": "street.piet0r"
             }
           ]
         },
@@ -7267,7 +7267,7 @@
             {
               "name": "text",
               "type": "string",
-              "value": "I'm so excited about the gift!"
+              "value": "street.grelebees"
             }
           ]
         },
@@ -7285,7 +7285,7 @@
             {
               "name": "text",
               "type": "string",
-              "value": "A green wheelie bin.\n\nSomething is rustling inside..."
+              "value": "street.green-bin"
             }
           ]
         }
@@ -7297,6 +7297,7 @@
       "name": "cellSize",
       "type": "int",
       "value": 16
-    }
+    },
+{"name":"music", "type":"string", "value":"outside.mp3"}
   ]
 }

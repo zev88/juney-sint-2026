@@ -5,6 +5,7 @@ import kotlin.time.Duration
 
 class Cast(npcs: List<Npc>, private val objects: List<Inspectable>) {
     private val npcs = npcs.toMutableList()
+    private val marked = mutableListOf<Inspectable>()
 
     val inspectables get() = npcs.map(Npc::inspectable) + objects
 
@@ -19,6 +20,15 @@ class Cast(npcs: List<Npc>, private val objects: List<Inspectable>) {
     fun named(name: String): Npc? = npcs.firstOrNull { it.name == name }
 
     fun objectNamed(name: String): Inspectable? = objects.firstOrNull { it.name == name }
+
+    fun mark(name: String, hint: Line) {
+        objectNamed(name)?.let { revealed ->
+            revealed.reveal(hint)
+            marked += revealed
+        }
+    }
+
+    fun markViews() = marked.map(Inspectable::mark)
 
     fun depart(npc: Npc) {
         npcs.remove(npc)

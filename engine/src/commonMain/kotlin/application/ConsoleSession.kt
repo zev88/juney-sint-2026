@@ -1,15 +1,19 @@
 package com.github.zev88.juneygift.engine.application
 
 import com.github.zev88.juneygift.engine.api.*
-import kotlin.random.Random
 import kotlin.time.Duration
 
-class ConsoleSession(private val title: TitleScreen, private val game: Game, private val scatter: Random) : Console {
+class ConsoleSession(
+    private val title: TitleScreen,
+    private val game: Game,
+    private val puzzles: PuzzleBox,
+    bookmark: Bookmark,
+) : Console {
     private var screen: Screen = OnTitle()
     private val events: Map<String, (() -> Unit) -> Unit> = mapOf(PUZZLE_EVENT to ::solvePuzzle)
 
     init {
-        title.showTitle(::play)
+        bookmark.offer(title, game, ::play)
         game.tell { event, afterwards -> events[event]?.invoke(afterwards) ?: afterwards() }
     }
 
@@ -36,7 +40,7 @@ class ConsoleSession(private val title: TitleScreen, private val game: Game, pri
 
     private fun solvePuzzle(afterwards: () -> Unit) {
         screen = Puzzling(
-            JigsawPuzzle(scatter) {
+            puzzles.open {
                 play()
                 afterwards()
             },
@@ -71,7 +75,7 @@ class ConsoleSession(private val title: TitleScreen, private val game: Game, pri
     private inner class Puzzling(private val puzzle: JigsawPuzzle) : Screen {
         override fun press(button: Button) = puzzle.press(button)
         override fun release(button: Button) = puzzle.release(button)
-        override fun advance(elapsed: Duration) = Unit
+        override fun advance(elapsed: Duration) = puzzle.advance(elapsed)
         override fun view() = PuzzleShown(puzzle.view())
     }
 
