@@ -25,10 +25,13 @@ jobs:
 
       - uses: gradle/actions/setup-gradle@v4
 
-      - name: Build the web game
+      - name: Run the tests and the map checks
         run: |
           chmod +x gradlew
-          ./gradlew :webApp:wasmJsBrowserDistribution --console=plain
+          ./gradlew :engine:wasmJsBrowserTest :game:wasmJsBrowserTest --console=plain
+
+      - name: Build the web game
+        run: ./gradlew :webApp:wasmJsBrowserDistribution --console=plain
 
       - name: Remove the creator's traces
         run: bash tools/prepare-deploy.sh
