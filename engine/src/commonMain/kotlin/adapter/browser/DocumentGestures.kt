@@ -1,3 +1,5 @@
+@file:OptIn(ExperimentalWasmJsInterop::class)
+
 package com.github.zev88.juneygift.engine.adapter.browser
 
 object DocumentGestures : Gestures {
