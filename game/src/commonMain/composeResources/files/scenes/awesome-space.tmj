@@ -147,7 +147,7 @@
             1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 0, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1,
             1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 0, 1, 1, 0, 0, 0, 0, 0, 0, 0, 1, 1, 0, 1, 1, 0, 1, 1, 1, 1,
             1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 1, 1, 1, 1, 0, 0, 0, 0, 0, 1, 0, 1, 1, 0, 1, 1, 0, 1, 1, 1, 1,
-            1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 1, 1, 1, 1, 0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 1, 1, 1, 1,
+            1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 1, 1, 1, 1, 0, 0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 1, 1, 1, 1,
             1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 1, 1, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 1, 1, 1, 1,
             1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 0, 0, 0, 1, 1, 1, 0, 1, 1, 0, 0, 0, 0, 1, 1, 1, 1,
             1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 0, 0, 1, 1, 0, 0, 0, 0, 1, 0, 0, 1, 1, 1, 1,
@@ -201,12 +201,12 @@
                          "name":"facing",
                          "type":"string",
                          "value":"left"
-                        },
+                        }, 
                         {
                          "name":"sprite",
                          "type":"string",
-                         "value":"../sprites/elise.png"
-                        },
+                         "value":"..\/sprites\/elise.png"
+                        }, 
                         {
                          "name":"text",
                          "type":"string",
@@ -218,7 +218,7 @@
                  "width":0,
                  "x":120,
                  "y":152
-                },
+                }, 
                 {
                  "height":24,
                  "id":33,
@@ -254,7 +254,7 @@
                  "width":24,
                  "x":80,
                  "y":240
-                },
+                }, 
                 {
                  "height":24,
                  "id":29,
@@ -272,7 +272,7 @@
                  "width":24,
                  "x":80,
                  "y":264
-                },
+                }, 
                 {
                  "height":24,
                  "id":30,
@@ -290,7 +290,7 @@
                  "width":40,
                  "x":160,
                  "y":232
-                },
+                }, 
                 {
                  "height":48,
                  "id":31,
@@ -326,7 +326,7 @@
                  "width":40,
                  "x":152,
                  "y":112
-                },
+                }, 
                 {
                  "height":40,
                  "id":27,
@@ -362,7 +362,7 @@
                  "width":40,
                  "x":56,
                  "y":24
-                },
+                }, 
                 {
                  "height":24,
                  "id":25,
@@ -660,32 +660,32 @@
                          "name":"event",
                          "type":"string",
                          "value":"puzzle"
-                        },
+                        }, 
                         {
                          "name":"farewell",
                          "type":"string",
                          "value":"awesome-space.stranger.farewell"
-                        },
-                        {
-                         "name":"leaveBy",
-                         "type":"string",
-                         "value":"to corridor"
-                        },
-                        {
-                         "name":"reveals",
-                         "type":"string",
-                         "value":"muscle pinball"
-                        },
+                        }, 
                         {
                          "name":"hint",
                          "type":"string",
                          "value":"awesome-space.stranger.hint"
-                        },
+                        }, 
+                        {
+                         "name":"leaveBy",
+                         "type":"string",
+                         "value":"to corridor"
+                        }, 
                         {
                          "name":"letter",
                          "type":"string",
                          "value":"awesome-space.stranger.letter"
-                        },
+                        }, 
+                        {
+                         "name":"reveals",
+                         "type":"string",
+                         "value":"muscle pinball"
+                        }, 
                         {
                          "name":"visitor",
                          "type":"string",
@@ -709,12 +709,12 @@
                          "name":"facing",
                          "type":"string",
                          "value":"down"
-                        },
+                        }, 
                         {
                          "name":"sprite",
                          "type":"string",
-                         "value":"../sprites/stranger.png"
-                        },
+                         "value":"..\/sprites\/stranger.png"
+                        }, 
                         {
                          "name":"text",
                          "type":"string",
@@ -917,7 +917,8 @@
                  "width":16,
                  "x":136,
                  "y":88
-                }, 
+                },
+            
                 {
                  "height":0,
                  "id":10,
@@ -951,8 +952,12 @@
          "name":"cellSize",
          "type":"int",
          "value":8
-        },
-{"name":"music", "type":"string", "value":"inside.mp3"}],
+        }, 
+        {
+         "name":"music",
+         "type":"string",
+         "value":"inside.mp3"
+        }],
  "renderorder":"right-down",
  "tiledversion":"1.12.2",
  "tileheight":8,
@@ -996,19 +1001,83 @@
          "tileheight":8,
          "tiles":[
                 {
-                 "animation":[{"duration":150, "tileid":0}, {"duration":150, "tileid":2}, {"duration":150, "tileid":4}, {"duration":150, "tileid":6}],
+                 "animation":[
+                        {
+                         "duration":150,
+                         "tileid":0
+                        }, 
+                        {
+                         "duration":150,
+                         "tileid":2
+                        }, 
+                        {
+                         "duration":150,
+                         "tileid":4
+                        }, 
+                        {
+                         "duration":150,
+                         "tileid":6
+                        }],
                  "id":0
-                },
+                }, 
                 {
-                 "animation":[{"duration":150, "tileid":1}, {"duration":150, "tileid":3}, {"duration":150, "tileid":5}, {"duration":150, "tileid":7}],
+                 "animation":[
+                        {
+                         "duration":150,
+                         "tileid":1
+                        }, 
+                        {
+                         "duration":150,
+                         "tileid":3
+                        }, 
+                        {
+                         "duration":150,
+                         "tileid":5
+                        }, 
+                        {
+                         "duration":150,
+                         "tileid":7
+                        }],
                  "id":1
-                },
+                }, 
                 {
-                 "animation":[{"duration":150, "tileid":8}, {"duration":150, "tileid":10}, {"duration":150, "tileid":12}, {"duration":150, "tileid":14}],
+                 "animation":[
+                        {
+                         "duration":150,
+                         "tileid":8
+                        }, 
+                        {
+                         "duration":150,
+                         "tileid":10
+                        }, 
+                        {
+                         "duration":150,
+                         "tileid":12
+                        }, 
+                        {
+                         "duration":150,
+                         "tileid":14
+                        }],
                  "id":8
-                },
+                }, 
                 {
-                 "animation":[{"duration":150, "tileid":9}, {"duration":150, "tileid":11}, {"duration":150, "tileid":13}, {"duration":150, "tileid":15}],
+                 "animation":[
+                        {
+                         "duration":150,
+                         "tileid":9
+                        }, 
+                        {
+                         "duration":150,
+                         "tileid":11
+                        }, 
+                        {
+                         "duration":150,
+                         "tileid":13
+                        }, 
+                        {
+                         "duration":150,
+                         "tileid":15
+                        }],
                  "id":9
                 }],
          "tilewidth":8
