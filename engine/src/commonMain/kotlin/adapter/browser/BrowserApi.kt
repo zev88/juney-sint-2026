@@ -23,3 +23,9 @@ external interface Storage : JsAny {
 }
 
 external val sessionStorage: Storage
+
+external interface Navigator : JsAny {
+    val maxTouchPoints: Int
+}
+
+external val navigator: Navigator

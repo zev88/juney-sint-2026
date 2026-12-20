@@ -6,6 +6,8 @@ import com.github.zev88.juneygift.engine.adapter.browser.BrowserMusicPlayer
 import com.github.zev88.juneygift.engine.adapter.browser.AudioLoop
 import com.github.zev88.juneygift.engine.adapter.browser.DocumentGestures
 import com.github.zev88.juneygift.engine.adapter.browser.BrowserSessionStorage
+import com.github.zev88.juneygift.engine.adapter.browser.NavigatorTouchScreen
+import com.github.zev88.juneygift.engine.adapter.compose.controls.TouchScreen
 import com.github.zev88.juneygift.engine.adapter.i18n.JsonPhrasebookSource
 import com.github.zev88.juneygift.engine.adapter.storage.JsonMemory
 import com.github.zev88.juneygift.engine.adapter.tiled.TiledSceneSource
@@ -50,6 +52,7 @@ val juneyModule = module {
     }
     single { ImageLibrary(::readResource) }
     single<GameStyle> { JuneyStyle.style }
+    single<TouchScreen> { NavigatorTouchScreen }
 }
 
 private suspend fun readResource(path: String): ByteArray = Res.readBytes(path)

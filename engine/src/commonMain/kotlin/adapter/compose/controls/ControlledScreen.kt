@@ -21,10 +21,10 @@ import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Duration.Companion.nanoseconds
 
 @Composable
-fun ControlledScreen(controls: Controllable, screen: @Composable (Modifier) -> Unit) {
+fun ControlledScreen(controls: Controllable, touchScreen: TouchScreen, screen: @Composable (Modifier) -> Unit) {
     val keyboard = remember(controls) { KeyboardControls(controls) }
     val focus = remember { FocusRequester() }
-    var touchDetected by remember { mutableStateOf(false) }
+    val touch = remember(touchScreen) { TouchSense(touchScreen) }
 
     LaunchedEffect(controls) { focus.requestFocus() }
 
@@ -32,19 +32,18 @@ fun ControlledScreen(controls: Controllable, screen: @Composable (Modifier) -> U
         Modifier
             .fillMaxSize()
             .background(Color.Black)
-            .onFirstTouch { touchDetected = true }
+            .onFirstTouch(touch::noticeTouch)
             .onKeyEvent(keyboard::handle)
             .focusRequester(focus)
             .focusable(),
     ) {
-        val isPortrait = constraints.maxHeight > constraints.maxWidth
-        when {
-            isPortrait -> Column(Modifier.fillMaxSize()) {
+        when (touch.placementOn(constraints.maxWidth, constraints.maxHeight)) {
+            ControlsPlacement.BELOW -> Column(Modifier.fillMaxSize()) {
                 screen(Modifier.weight(1f).fillMaxWidth())
                 TouchControls(controls, Modifier.fillMaxWidth())
             }
-            touchDetected -> TouchControlsBeside(controls, Modifier.fillMaxSize(), screen)
-            else -> screen(Modifier.fillMaxSize())
+            ControlsPlacement.BESIDE -> TouchControlsBeside(controls, Modifier.fillMaxSize(), screen)
+            ControlsPlacement.HIDDEN -> screen(Modifier.fillMaxSize())
         }
     }
 }

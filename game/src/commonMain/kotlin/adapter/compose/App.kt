@@ -7,15 +7,15 @@ import androidx.compose.foundation.text.BasicText
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.produceState
-import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.TextStyle
+import arrow.core.Either
 import com.github.zev88.juneygift.engine.adapter.compose.ConsoleScreen
 import com.github.zev88.juneygift.engine.adapter.compose.GameStyle
 import com.github.zev88.juneygift.engine.adapter.compose.ImageLibrary
-import arrow.core.Either
+import com.github.zev88.juneygift.engine.adapter.compose.controls.TouchScreen
 import com.github.zev88.juneygift.engine.api.Console
 import com.github.zev88.juneygift.engine.api.ConsoleLauncher
 import com.github.zev88.juneygift.engine.api.SceneProblem
@@ -36,13 +36,14 @@ private fun JuneyGame(
     launcher: ConsoleLauncher = koinInject(),
     images: ImageLibrary = koinInject(),
     style: GameStyle = koinInject(),
+    touchScreen: TouchScreen = koinInject(),
 ) {
     val launch by produceState<Either<SceneProblem, Console>?>(initialValue = null) { value = launcher.launch() }
 
     Box(Modifier.fillMaxSize().background(Color.Black), contentAlignment = Alignment.Center) {
         launch?.fold(
             ifLeft = { problem -> BasicText(problem.description, style = TextStyle(color = Color.Red)) },
-            ifRight = { console -> ConsoleScreen(console, images, style) },
+            ifRight = { console -> ConsoleScreen(console, images, style, touchScreen) },
         )
     }
 }
